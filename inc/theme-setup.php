@@ -53,6 +53,28 @@ function nvd_theme_setup(): void {
 add_action( 'after_setup_theme', 'nvd_theme_setup' );
 
 /**
+ * Section navigation owns its active state in JS via aria-current="location".
+ * WordPress page classes/attributes must not pre-select Home on the homepage.
+ */
+function nvd_primary_nav_link_attributes( array $atts, $item, $args ): array {
+	if ( isset( $args->theme_location ) && 'primary' === $args->theme_location ) {
+		unset( $atts['aria-current'] );
+	}
+	return $atts;
+}
+add_filter( 'nav_menu_link_attributes', 'nvd_primary_nav_link_attributes', 10, 3 );
+
+function nvd_primary_nav_css_classes( array $classes, $item, $args ): array {
+	if ( ! isset( $args->theme_location ) || 'primary' !== $args->theme_location ) {
+		return $classes;
+	}
+	return array_values( array_filter( $classes, static function ( $class ) {
+		return 0 !== strpos( (string) $class, 'current_' );
+	} ) );
+}
+add_filter( 'nav_menu_css_class', 'nvd_primary_nav_css_classes', 10, 3 );
+
+/**
  * Enqueue editor styling so the block editor reflects front-end appearance.
  */
 function nvd_editor_assets(): void {

@@ -1,151 +1,24 @@
 /**
- * Progressive-enhancement animation layer.
- * - No GSAP; native CSS + IntersectionObserver + smooth anchors.
- * - Content is visible without JS; `html.nvd-js` gates reveal only.
- * - prefers-reduced-motion respected; everything degrades gracefully.
- * - Pure transform/opacity; no layout reads in scroll loops; no layout thrash.
+ * Small progressive-enhancement layer.
+ *
+ * - Native anchors + CSS scroll-padding handle scrolling (no custom scroll
+ *   engine, wheel interception, repeated scrollTo or forced timers).
+ * - One header-offset-aware IntersectionObserver drives section navigation.
+ * - One passive scroll listener only toggles the header's scrolled style.
+ * - No reveal gating: content is always visible, with or without JS.
  */
 ( function () {
 	'use strict';
-
-	var reduceMotion = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
-
-	// Mark JS available (enables reveal gating). Content visible if this never runs.
-	document.documentElement.classList.add( 'nvd-js' );
 
 	function ready( fn ) {
 		if ( document.readyState !== 'loading' ) { fn(); }
 		else { document.addEventListener( 'DOMContentLoaded', fn ); }
 	}
 
-	// ---------- Smooth anchor navigation ----------------------------------
-	function headerOffset() {
-		var h = document.querySelector( '.nvd-header' );
-		return ( h ? h.getBoundingClientRect().height : 0 ) + 12;
-	}
-
-	function smoothTo( target, hash ) {
-		var rect = target.getBoundingClientRect();
-		var top = rect.top + window.pageYOffset - headerOffset();
-		// scroll-margin-top handles sticky header; native smooth + fallback.
-		if ( ! reduceMotion && 'scrollBehavior' in document.documentElement.style ) {
-			window.scrollTo( { top: top, behavior: 'smooth' } );
-		} else {
-			window.scrollTo( 0, top );
-		}
-		// Preserve history + native anchor semantics.
-		if ( hash ) {
-			if ( history.pushState ) { history.pushState( null, '', hash ); }
-		}
-		target.setAttribute( 'tabindex', '-1' );
-		target.focus( { preventScroll: true } );
-	}
-
-	document.addEventListener( 'click', function ( event ) {
-		var link = event.target.closest ? event.target.closest( 'a[href^="#"]' ) : null;
-		if ( ! link ) { return; }
-		var href = link.getAttribute( 'href' );
-		if ( ! href || href === '#' ) { return; }
-		var id = href.slice( 1 );
-		var target = document.getElementById( id );
-		if ( ! target ) { return; } // let native handle unknown anchors
-		event.preventDefault();
-		smoothTo( target, href );
-	} );
-
-	// ---------- Scroll reveal ---------------------------------------------
-	var REVEAL_SELECTOR = [
-		'.nvd-section-heading', '.nvd-section',
-		'.nvd-card', '.nvd-pricing-card', '.nvd-portfolio-card',
-		'.nvd-stat', '.nvd-advantages__panel', '.nvd-pricing__cta-panel',
-		'.nvd-hero__form-panel', '.nvd-footer__col'
-	].join( ',' );
-
-	function initReveal() {
-		if ( reduceMotion ) { return; } // CSS keeps content visible
-		var els = document.querySelectorAll( REVEAL_SELECTOR );
-		if ( ! ( 'IntersectionObserver' in window ) ) { return; } // no-JS-equivalent: leave visible
-
-		// Don't hide anything that's already visible above the fold pre-observe.
-		var io = new IntersectionObserver( function ( entries, obs ) {
-			entries.forEach( function ( entry ) {
-				if ( ! entry.isIntersecting ) { return; }
-				entry.target.classList.add( 'is-in' );
-				// Shared observer also triggers statistic count-up once.
-				if ( entry.target.hasAttribute( 'data-nvd-count' ) && ! reduceMotion ) { runCountUp( entry.target ); }
-				obs.unobserve( entry.target );
-			} );
-		}, { root: null, rootMargin: '0px 0px -8% 0px', threshold: 0.12 } );
-
-		els.forEach( function ( el, index ) {
-			// Avoid double-applying to nested (e.g. section + card inside it).
-			el.classList.add( 'nvd-reveal' );
-			// Small stagger among siblings; capped.
-			var delay = Math.min( ( index % 6 ) * 0.07, 0.42 );
-			el.style.setProperty( '--nvd-delay', delay + 's' );
-			io.observe( el );
-		} );
-
-		// Also observe count-up elements with the SAME observer.
-		document.querySelectorAll( '[data-nvd-count]' ).forEach( function ( el ) { io.observe( el ); } );
-
-		// Safety: never leave content permanently hidden if observation fails.
-		window.setTimeout( function () {
-			els.forEach( function ( el ) { el.classList.add( 'is-in' ); } );
-		}, 3000 );
-
-		// Reveal anything already in view on init (no flash of hidden content).
-		requestAnimationFrame( function () {
-			els.forEach( function ( el ) {
-				var r = el.getBoundingClientRect();
-				if ( r.top < window.innerHeight && r.bottom > 0 ) { el.classList.add( 'is-in' ); io.unobserve( el ); }
-			} );
-		} );
-	}
-
-	// ---------- Statistic count-up ----------------------------------------
-	function initCountUp() {
-		// Count-up is handled by the SHARED reveal observer in initReveal().
-		// No second IntersectionObserver is created. Reduced-motion/no-JS shows final.
-		return;
-	}
-
-	function runCountUp( el ) {
-		var raw = el.getAttribute( 'data-nvd-count' ) || el.textContent;
-		var match = raw.match( /-?\d[\d,]*\.?\d*/ );
-		if ( ! match ) { return; } // non-numeric -> leave as-is
-		var numericStr = match[ 0 ].replace( /,/g, '' );
-		var target = parseFloat( numericStr );
-		if ( ! isFinite( target ) ) { return; }
-		var prefix = raw.slice( 0, match.index );
-		var suffix = raw.slice( match.index + match[ 0 ].length );
-		var decimals = ( numericStr.split( '.' )[ 1 ] || '' ).length;
-		var duration = 1000, start = null;
-		var finalText = raw;
-
-		function frame( ts ) {
-			if ( start === null ) { start = ts; }
-			var p = Math.min( 1, ( ts - start ) / duration );
-			var eased = 1 - Math.pow( 1 - p, 3 );
-			var current = target * eased;
-			el.textContent = prefix + formatNumber( current, decimals, match[ 0 ].indexOf( ',' ) >= 0 ) + suffix;
-			if ( p < 1 ) { requestAnimationFrame( frame ); }
-			else { el.textContent = finalText; } // exact CMS value restored
-		}
-		requestAnimationFrame( frame );
-	}
-
-	function formatNumber( n, decimals, commas ) {
-		var s = n.toFixed( decimals );
-		if ( commas ) { s = s.replace( /\B(?=(\d{3})+(?!\d))/g, ',' ); }
-		return s;
-	}
-
-	// ---------- Portfolio hover/touch safe --------------------------------
-	// ---- Header atmospheric scrolled state (single passive listener) ------
 	function initHeaderScrolled() {
 		var header = document.querySelector( '.nvd-header' );
 		if ( ! header ) { return; }
+
 		var ticking = false;
 		function update() {
 			header.classList.toggle( 'nvd-header--scrolled', window.pageYOffset > 8 );
@@ -157,9 +30,129 @@
 		update();
 	}
 
+	function initActiveNav() {
+		var nav = document.getElementById( 'nvd-header-nav' );
+		if ( ! nav ) { return; }
+
+		var links = Array.prototype.slice.call( nav.querySelectorAll( 'a[href]' ) );
+		if ( ! links.length ) { return; }
+
+		var sections = Array.prototype.slice.call( document.querySelectorAll( '.nvd-homepage > .nvd-section[id]' ) );
+		var contact = document.getElementById( 'contact' );
+		var targets = sections.slice();
+		if ( contact && targets.indexOf( contact ) === -1 ) { targets.push( contact ); }
+		if ( ! targets.length ) { return; }
+
+		function targetForLink( link ) {
+			var href = link.getAttribute( 'href' ) || '';
+			if ( href.charAt( 0 ) === '#' ) {
+				var id = href.slice( 1 );
+				var el = id ? document.getElementById( id ) : null;
+				if ( ! el ) { return null; }
+				if ( el === contact ) { return contact; }
+				if ( sections.indexOf( el ) !== -1 ) { return el; }
+				var section = el.closest( '.nvd-section' );
+				return section && sections.indexOf( section ) !== -1 ? section : el;
+			}
+			var home = document.getElementById( 'home' ) || sections[ 0 ];
+			if ( href === '/' || href === location.origin + '/' || href === location.href.split( '#' )[ 0 ] ) {
+				return home;
+			}
+			return null;
+		}
+
+		var linksByTarget = [];
+		links.forEach( function ( link ) {
+			var target = targetForLink( link );
+			if ( ! target ) { return; }
+			linksByTarget.push( { target: target, link: link } );
+		} );
+
+		var activeTarget = null;
+		var pendingTarget = null;
+
+		function headerBottom() {
+			var header = document.querySelector( '.nvd-header' );
+			return header ? header.getBoundingClientRect().bottom : 0;
+		}
+
+		function setActive( target ) {
+			if ( ! target || target === activeTarget ) { return; }
+			activeTarget = target;
+			links.forEach( function ( link ) { link.removeAttribute( 'aria-current' ); } );
+			linksByTarget.forEach( function ( pair ) {
+				if ( pair.target === target ) { pair.link.setAttribute( 'aria-current', 'location' ); }
+			} );
+		}
+
+		function currentTarget( line ) {
+			var matches = targets.filter( function ( target ) {
+				var rect = target.getBoundingClientRect();
+				return rect.top <= line && rect.bottom > line;
+			} );
+			if ( matches.length ) { return matches[ matches.length - 1 ]; }
+
+			var de = document.documentElement;
+			if ( window.pageYOffset + window.innerHeight >= de.scrollHeight - 2 ) {
+				return sections[ sections.length - 1 ] || targets[ 0 ];
+			}
+			return targets[ 0 ];
+		}
+
+		function sync() {
+			var offset = headerBottom();
+			if ( pendingTarget ) {
+				// Keep the clicked link active immediately; release the lock
+				// once its target actually reaches the header line.
+				var rect = pendingTarget.getBoundingClientRect();
+				if ( rect.top <= offset + 28 && rect.bottom > offset - 4 ) {
+					pendingTarget = null;
+				}
+				setActive( pendingTarget || currentTarget( offset ) );
+				return;
+			}
+			setActive( currentTarget( offset + 2 ) );
+		}
+
+		var observer = null;
+		function buildObserver() {
+			if ( observer ) { observer.disconnect(); }
+			var offset = Math.round( headerBottom() );
+			var bottomGap = Math.max( 0, Math.round( window.innerHeight - offset - 1 ) );
+			observer = new IntersectionObserver( function () { sync(); }, {
+				root: null,
+				rootMargin: '-' + offset + 'px 0px -' + bottomGap + 'px 0px',
+				threshold: 0
+			} );
+			targets.forEach( function ( target ) { observer.observe( target ); } );
+		}
+
+		links.forEach( function ( link ) {
+			link.addEventListener( 'click', function () {
+				pendingTarget = targetForLink( link );
+				if ( pendingTarget ) { setActive( pendingTarget ); }
+			} );
+		} );
+
+		window.addEventListener( 'popstate', function () { pendingTarget = null; sync(); } );
+		window.addEventListener( 'hashchange', function () { pendingTarget = null; sync(); } );
+		window.addEventListener( 'load', function () { pendingTarget = null; buildObserver(); sync(); } );
+		window.addEventListener( 'resize', function () { buildObserver(); sync(); }, { passive: true } );
+		if ( 'onscrollend' in window ) {
+			window.addEventListener( 'scrollend', function () { pendingTarget = null; sync(); } );
+		}
+
+		if ( 'IntersectionObserver' in window ) {
+			buildObserver();
+		} else {
+			// Legacy fallback: still a single passive listener, still one active link.
+			window.addEventListener( 'scroll', sync, { passive: true } );
+		}
+		sync();
+	}
+
 	ready( function () {
-		try { initReveal(); } catch ( e ) { /* leave content visible on any error */ }
-		try { initCountUp(); } catch ( e2 ) { /* leave final values visible */ }
-		try { initHeaderScrolled(); } catch ( e3 ) { /* optional */ }
+		initHeaderScrolled();
+		initActiveNav();
 	} );
 }() );

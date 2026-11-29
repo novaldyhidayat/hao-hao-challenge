@@ -15,6 +15,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Keep the shared container inside the approved range.
+ */
+function nvd_sanitize_container_width( $value ): int {
+	return max( 1180, min( 1240, absint( $value ) ) );
+}
+
+/**
  * Register global customizer settings.
  *
  * @param WP_Customize_Manager $wp_customize Customizer manager.
@@ -64,14 +71,14 @@ function nvd_customize_register( WP_Customize_Manager $wp_customize ): void {
 	) );
 
 	$wp_customize->add_setting( 'nvd_container_width', array(
-		'default'           => 1240,
-		'sanitize_callback' => 'absint',
+		'default'           => 1200,
+		'sanitize_callback' => 'nvd_sanitize_container_width',
 	) );
 	$wp_customize->add_control( 'nvd_container_width', array(
 		'label'       => __( 'Container Width (px)', 'novaldy-custom' ),
 		'section'     => 'nvd_layout',
 		'type'        => 'number',
-		'input_attrs' => array( 'min' => 768, 'max' => 1920, 'step' => 1 ),
+		'input_attrs' => array( 'min' => 1180, 'max' => 1240, 'step' => 1 ),
 	) );
 
 	$wp_customize->add_setting( 'nvd_base_font_size', array(
@@ -130,8 +137,10 @@ function nvd_customizer_css(): void {
 		}
 	}
 
-	$container = get_theme_mod( 'nvd_container_width', 1240 );
-	$rules[]   = '--container-width:' . absint( $container ) . 'px';
+	// Keep the shared container inside the approved 1180–1240px range.
+	$container = max( 1180, min( 1240, absint( get_theme_mod( 'nvd_container_width', 1200 ) ) ) );
+	$rules[]   = '--container-max:' . $container . 'px';
+	$rules[]   = '--container-width:' . $container . 'px';
 
 	$base = get_theme_mod( 'nvd_base_font_size', 16 );
 	$rules[] = '--font-size-base:' . absint( $base ) . 'px';

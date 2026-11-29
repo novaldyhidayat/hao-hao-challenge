@@ -13,7 +13,7 @@ $items = isset( $d['items'] ) && is_array( $d['items'] ) ? $d['items'] : array()
 $heading = nvd_row_string( $d, 'heading' );
 $sub = nvd_row_string( $d, 'subheading' );
 ?>
-<section class="nvd-section nvd-section--security" aria-labelledby="nvd-security-heading">
+<section id="security" class="nvd-section nvd-section--security" aria-labelledby="nvd-security-heading" tabindex="-1">
 	<div class="nvd-container">
 		<?php nvd_component( 'section-heading', array( 'id' => 'nvd-security-heading', 'heading' => $heading, 'subheading' => $sub ) ); ?>
 		<?php if ( ! empty( $items ) ) : ?>

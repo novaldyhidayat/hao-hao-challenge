@@ -29,7 +29,7 @@ if ( '' === $title && '' === $desc && 0 === $image ) {
 $has_link = '' !== $url;
 $tag      = $has_link ? 'a' : 'article';
 ?>
-<<?php echo esc_attr( $tag ); ?> class="nvd-portfolio-card <?php echo esc_attr( $class ); ?>"<?php echo $has_link ? ' href="' . esc_url( $url ) . '"' . nvd_link_attrs( $url ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+<<?php echo esc_attr( $tag ); ?> class="nvd-card nvd-portfolio-card <?php echo esc_attr( $class ); ?>"<?php echo $has_link ? ' href="' . esc_url( $url ) . '"' . nvd_link_attrs( $url ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 	<div class="nvd-portfolio-card__media">
 		<?php
 		if ( $image > 0 ) {

@@ -23,7 +23,7 @@ $cta_text  = nvd_row_string( $d, 'cta_text' );
 $cta_btn   = nvd_row_string( $d, 'cta_button_label' );
 $cta_url   = nvd_row_string( $d, 'cta_button_url', '#nvd-quote-form' );
 ?>
-<section class="nvd-section nvd-section--pricing" aria-labelledby="nvd-pricing-heading">
+<section id="pricing" class="nvd-section nvd-section--pricing" aria-labelledby="nvd-pricing-heading" tabindex="-1">
 	<div class="nvd-container">
 
 		<div class="nvd-pricing__top">

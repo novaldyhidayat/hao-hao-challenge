@@ -5,7 +5,7 @@
 .nvd-quote-form__desc { color: var(--color-text-muted); font-size: var(--font-size-sm); margin: 0; }
 .nvd-quote-form__fields { display: grid; gap: var(--spacing-md); }
 .nvd-quote-form__submit { width: 100%; }
-.nvd-quote-form__privacy { display: flex; align-items: flex-start; gap: var(--spacing-sm); color: var(--color-text-muted); font-size: var(--font-size-xs); margin: 0; }
+.nvd-quote-form__privacy { display: flex; align-items: flex-start; gap: var(--spacing-sm); color: var(--color-text-muted); font-size: var(--font-size-sm); margin: 0; }
 .nvd-quote-form__privacy .nvd-check { color: var(--color-primary); }
 
 .nvd-form__field { display: flex; flex-direction: column; gap: var(--spacing-xs); }

@@ -16,10 +16,10 @@
 .nvd-atmosphere__scanlines,
 .nvd-atmosphere__grid,
 .nvd-atmosphere__particle,
-.nvd-atmosphere__bracket,
-.nvd-atmosphere__hud {
+.nvd-atmosphere__bracket {
 	position: absolute;
 	display: block;
+	pointer-events: none;
 }
 
 .nvd-atmosphere__glow--green {
@@ -88,20 +88,9 @@
 .nvd-atmosphere__bracket--bl { bottom: 22px; left: 22px; border-bottom-width: 1px; border-left-width: 1px; }
 .nvd-atmosphere__bracket--br { bottom: 22px; right: 22px; border-bottom-width: 1px; border-right-width: 1px; }
 
-.nvd-atmosphere__hud {
-	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-	font-size: 9px;
-	letter-spacing: 0.18em;
-	color: rgba(154, 174, 164, 0.5);
-	text-transform: uppercase;
-}
-.nvd-atmosphere__hud--top { top: 26px; right: 54px; }
-.nvd-atmosphere__hud--bottom { bottom: 28px; left: 54px; color: rgba(99, 238, 111, 0.32); }
-
-/* Section variant is quieter. */
+/* Section variant is quieter. No text, no corner microcopy. */
 .nvd-atmosphere--section .nvd-atmosphere__grid { opacity: 0.22; }
 .nvd-atmosphere--section .nvd-atmosphere__bracket { display: none; }
-.nvd-atmosphere--section .nvd-atmosphere__hud { display: none; }
 .nvd-atmosphere--section .nvd-atmosphere__scanlines { opacity: 0.3; }
 
 @media (prefers-reduced-motion: reduce) {

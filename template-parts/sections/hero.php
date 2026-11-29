@@ -46,7 +46,7 @@ $project_options = nvd_project_type_options();
 $budget_options  = nvd_budget_options();
 $notice          = nvd_quote_notice_state();
 ?>
-<section class="nvd-section nvd-hero" aria-labelledby="nvd-hero-heading">
+<section id="home" class="nvd-section nvd-hero" aria-labelledby="nvd-hero-heading" tabindex="-1">
 	<?php nvd_component( 'background-effects', array( 'variant' => 'hero' ) ); ?>
 	<div class="nvd-container nvd-hero__inner">
 
@@ -78,7 +78,7 @@ $notice          = nvd_quote_notice_state();
 			<?php endif; ?>
 		</div>
 
-		<aside class="nvd-hero__form-panel" aria-labelledby="nvd-quote-heading">
+		<aside id="contact" class="nvd-hero__form-panel" aria-labelledby="nvd-quote-heading" tabindex="-1">
 			<form class="nvd-quote-form" id="nvd-quote-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" novalidate>
 				<?php wp_nonce_field( NVD_QUOTE_ACTION, NVD_QUOTE_NONCE ); ?>
 				<input type="hidden" name="action" value="<?php echo esc_attr( NVD_QUOTE_ACTION ); ?>" />

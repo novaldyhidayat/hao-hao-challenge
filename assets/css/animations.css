@@ -1,109 +1,54 @@
 /**
- * Subtle, performant animations. transform/opacity ONLY. No layout props.
- * Fully usable without JS; instant + static under prefers-reduced-motion.
- * Content is NEVER permanently hidden waiting for animation.
+ * Motion + atmosphere.
+ *
+ * Scroll behaviour has one home: native anchors use `scroll-padding-top`
+ * with the shared `--header-offset`; page snapping is native CSS proximity
+ * on the only scroll root (<html>). No wheel interception, no custom scroll
+ * engine, no repeated scrollTo, no forced timers.
  */
-
-/* ---- Shared motion timing (palette comes from tokens.css only) -------- */
 :root {
 	--nvd-atmosphere-strength: 1;
 	--nvd-ease: cubic-bezier(0.22, 1, 0.36, 1);
 	--nvd-t-hover: 220ms;
-	--nvd-t-reveal: 620ms;
 	--nvd-t-bg: 900ms;
-	--nvd-stagger: 0.09s;
 }
 
-/* Smooth scrolling + anchor offset for sticky header. */
+[id] { scroll-margin-top: var(--header-offset); }
+
 @media (prefers-reduced-motion: no-preference) {
-	html { scroll-behavior: smooth; }
-}
-.nvd-section, [id] { scroll-margin-top: calc(var(--header-height) + var(--spacing-md)); }
-
-/* ---- Hero entrance (CSS-only; final state always visible) -------------- */
-@media (prefers-reduced-motion: no-preference) {
-	.nvd-hero__eyebrow { animation: nvd-fade-up 0.6s ease both; }
-	.nvd-hero__headline { animation: nvd-fade-up 0.7s ease both 0.05s; }
-	.nvd-hero__headline mark { animation: nvd-fade-in 0.8s ease both 0.25s; }
-	.nvd-hero__description { animation: nvd-fade-up 0.7s ease both 0.15s; }
-	.nvd-hero__benefits > * { animation: nvd-fade-up 0.5s ease both; }
-	.nvd-hero__benefits > *:nth-child(1) { animation-delay: 0.25s; }
-	.nvd-hero__benefits > *:nth-child(2) { animation-delay: 0.32s; }
-	.nvd-hero__benefits > *:nth-child(3) { animation-delay: 0.39s; }
-	.nvd-hero__actions { animation: nvd-fade-up 0.6s ease both 0.4s; }
-	.nvd-hero__form-panel { animation: nvd-fade-offset 0.7s ease both 0.2s; }
-}
-
-@keyframes nvd-fade-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-@keyframes nvd-fade-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes nvd-fade-offset { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
-
-/* ---- Scroll reveal -----------------------------------------------------
-   Only active when JS adds `nvd-js`. No JS => nothing hidden.
-   Reduced motion => instant.                                              */
-html.nvd-js .nvd-reveal {
-	opacity: 0;
-	transform: translateY(20px);
-	transition: opacity 0.55s ease, transform 0.55s ease;
-	transition-delay: var(--nvd-delay, 0s);
-	will-change: opacity, transform;
-}
-html.nvd-js .nvd-reveal.is-in { opacity: 1; transform: none; will-change: auto; }
-
-/* ---- Simple hover/focus polish (CSS) ---------------------------------- */
-@media (prefers-reduced-motion: no-preference) {
-	.nvd-card, .nvd-pricing-card, .nvd-portfolio-card, .nvd-stat {
-		transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+	html {
+		scroll-behavior: smooth;
+		scroll-snap-type: y proximity;
 	}
-	.nvd-card:hover, .nvd-pricing-card:hover, .nvd-portfolio-card:hover, .nvd-stat:hover { transform: translateY(-3px); }
-	.nvd-portfolio-card__media img { transition: transform 0.4s ease; }
-	a.nvd-portfolio-card:hover .nvd-portfolio-card__media img { transform: scale(1.04); }
-	.nvd-button { transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.12s ease; }
-	.nvd-button:active { transform: translateY(1px); }
-	.nvd-button__icon { transition: transform 0.2s ease; }
-	.nvd-button:hover .nvd-button__icon { transform: translateX(2px); }
-	.nvd-header__nav a, .nvd-footer__links a { transition: color 0.2s ease, border-color 0.2s ease; }
+	/* Only true top-level sections are snap targets. Nested IDs are not. */
+	.nvd-homepage > .nvd-section,
+	.nvd-footer { scroll-snap-align: start; scroll-snap-stop: normal; }
 }
-
-/* ---- Reduced motion: kill all non-essential motion --------------------- */
 @media (prefers-reduced-motion: reduce) {
-	html { scroll-behavior: auto !important; }
-	*, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
-	html.nvd-js .nvd-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
-	.nvd-hero__eyebrow, .nvd-hero__headline, .nvd-hero__description, .nvd-hero__actions, .nvd-hero__form-panel, .nvd-hero__benefits > * { animation: none !important; opacity: 1 !important; transform: none !important; }
-	.nvd-card:hover, .nvd-pricing-card:hover, .nvd-portfolio-card:hover, .nvd-stat:hover { transform: none !important; }
-	a.nvd-portfolio-card:hover .nvd-portfolio-card__media img { transform: none !important; }
-	.nvd-button:active { transform: none !important; }
-	.nvd-button:hover .nvd-button__icon { transform: none !important; }
+	html {
+		scroll-behavior: auto;
+		scroll-snap-type: none;
+	}
 }
 
-/* ======================================================================
-   FULL-PAGE MOTION + ATMOSPHERIC BACKGROUNDS (additive; not redesign)
-   Static CSS gradients + pseudo-elements. No canvas/WebGL. No continuous
-   animation. transform/opacity only for motion. No hardcoded content.
-   ====================================================================== */
-
-/* Soft section scroll snapping (native proximity; never hijacks wheel).
-   Disabled under reduced motion. Anchor + keyboard + touch unaffected.   */
-@media (prefers-reduced-motion: no-preference) {
-	html { scroll-snap-type: y proximity; scroll-padding-top: calc(var(--header-height) + var(--spacing-md)); }
-	.nvd-hero, .nvd-section, .nvd-footer { scroll-snap-align: start; scroll-snap-stop: normal; }
-	.nvd-carousel, .nvd-carousel__track, .nvd-footer__grid { scroll-snap-type: none; }
-}
-
-/* Shared section stacking so atmosphere sits behind content (no seams hack). */
-.nvd-hero, .nvd-section, .nvd-footer { position: relative; isolation: isolate; }
-.nvd-hero > .nvd-container, .nvd-section > .nvd-container, .nvd-footer > .nvd-container { position: relative; z-index: 1; }
-
-/* ---- Atmospheric backgrounds (continuous dark-green; no obvious blobs) -- */
-body { background: var(--color-bg); }
+/* Shared section stacking so atmosphere sits behind content without seams. */
+.nvd-hero,
+.nvd-section,
+.nvd-footer { position: relative; isolation: isolate; }
+.nvd-hero > .nvd-container,
+.nvd-section > .nvd-container,
+.nvd-footer > .nvd-container { position: relative; z-index: 1; }
 
 .nvd-section::before {
-	content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	pointer-events: none;
 	opacity: var(--nvd-atmosphere-strength);
 }
 
-/* Hero */
+/* Quiet section-by-section gradients (static, cheap, no canvas/WebGL). */
 .nvd-hero { background: var(--color-bg); }
 .nvd-hero::before {
 	background:
@@ -112,207 +57,98 @@ body { background: var(--color-bg); }
 		radial-gradient(45% 45% at 88% 72%, var(--shadow-cyan), transparent 70%),
 		linear-gradient(180deg, #000 0%, #0A1411 55%, #000 100%);
 }
-
-/* Services — dark green edge glow; transitions from hero */
-.nvd-section--services { background: var(--color-bg); }
 .nvd-section--services::before {
 	background:
 		radial-gradient(70% 60% at 0% 30%, rgba(24, 59, 49, 0.5), transparent 62%),
 		linear-gradient(180deg, #000 0%, #08110D 70%, #000 100%);
 }
-
-/* Process — mostly dark, subtle vertical/radial green; connecting accent */
-.nvd-section--process { background: var(--color-surface); }
 .nvd-section--process::before {
 	background:
 		radial-gradient(50% 80% at 50% 0%, rgba(29, 52, 39, 0.45), transparent 70%),
 		linear-gradient(180deg, var(--color-bg) 0%, var(--color-surface) 50%, var(--color-bg) 100%);
 }
-
-/* Benefits — deep green/black layered; subtle cyan/green ambient */
-.nvd-section--advantages { background: var(--color-bg); }
 .nvd-section--advantages::before {
 	background:
 		radial-gradient(70% 60% at 100% 60%, rgba(24, 59, 49, 0.5), transparent 62%),
 		radial-gradient(45% 50% at 0% 100%, var(--shadow-cyan), transparent 70%),
 		linear-gradient(160deg, #000 0%, #0C1512 55%, #000 100%);
 }
-
-/* Pricing — dark green atmosphere; featured card localized glow */
-.nvd-section--pricing { background: var(--color-bg); }
 .nvd-section--pricing::before {
 	background:
 		radial-gradient(60% 55% at 70% 30%, rgba(29, 52, 39, 0.5), transparent 62%),
 		linear-gradient(180deg, #000 0%, #0A1310 60%, #000 100%);
 }
-.nvd-pricing-card--featured { background-image: radial-gradient(120% 90% at 50% 0%, var(--shadow-green), transparent 70%); }
-
-/* Portfolio — deep black; subtle gradient; not competing with images */
-.nvd-section--portfolio { background: var(--color-bg); }
 .nvd-section--portfolio::before {
 	background:
 		radial-gradient(70% 60% at 50% 0%, rgba(24, 59, 49, 0.35), transparent 65%),
 		linear-gradient(180deg, var(--color-surface) 0%, #000 75%, #000 100%);
 }
-
-/* Security — dark green→black; subtle localized illumination */
-.nvd-section--security { background: var(--color-surface); }
 .nvd-section--security::before {
 	background:
 		radial-gradient(55% 55% at 100% 0%, rgba(24, 59, 49, 0.45), transparent 65%),
 		linear-gradient(180deg, #000 0%, var(--color-surface) 55%, #000 100%);
 }
-
-/* Statistics — restrained stronger green/cyan; high readability */
-.nvd-section--statistics { background: var(--color-bg); }
 .nvd-section--statistics::before {
 	background:
 		radial-gradient(60% 65% at 85% 45%, rgba(77, 147, 68, 0.18), transparent 60%),
 		radial-gradient(45% 50% at 12% 55%, var(--shadow-cyan), transparent 70%),
 		linear-gradient(180deg, #000 0%, #0C1512 55%, #000 100%);
 }
-
-/* Footer — gradual transition; no hard cutoff */
 .nvd-footer { background: var(--color-surface); }
 .nvd-footer::before {
 	background:
 		radial-gradient(70% 50% at 50% 0%, rgba(24, 59, 49, 0.35), transparent 65%),
 		linear-gradient(180deg, #000 0%, var(--color-surface) 45%, #000 100%);
 }
+.nvd-footer > .nvd-container { position: relative; z-index: 1; }
+.nvd-pricing-card--featured { background-image: radial-gradient(120% 90% at 50% 0%, var(--shadow-green), transparent 70%); }
 
-/* ---- Header ----------------------------------------------------------- */
-.nvd-header {
-	transition: background-color var(--nvd-t-bg) var(--nvd-ease), border-color var(--nvd-t-bg) var(--nvd-ease);
-}
+/* Header: subtle entrance only; motion is never required for usability. */
 @media (prefers-reduced-motion: no-preference) {
-	.nvd-header { animation: nvd-header-in 0.6s var(--nvd-ease) both; }
-	.nvd-header__nav, .nvd-header__actions { animation: nvd-fade-in 0.7s var(--nvd-ease) both 0.1s; }
+	.nvd-header { animation: nvd-header-in 0.5s var(--nvd-ease) both; }
+	@keyframes nvd-header-in {
+		from { opacity: 0; transform: translateY(-6px); }
+		to { opacity: 1; transform: none; }
+	}
 }
-@keyframes nvd-header-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
-.nvd-header--scrolled { background-color: rgba(0, 0, 0, 0.96); border-bottom-color: var(--color-border-strong); }
-/* nav + CTA hover/focus transitions (CSS) */
-.nvd-nav a, .nvd-header__contact, .nvd-header__cta { transition: color var(--nvd-t-hover) var(--nvd-ease), border-color var(--nvd-t-hover) var(--nvd-ease), background-color var(--nvd-t-hover) var(--nvd-ease); }
+.nvd-header--scrolled {
+	background-color: rgba(0, 0, 0, 0.96);
+	border-bottom-color: var(--color-border-strong);
+}
 
-/* ---- Reveal variants (complementary; not random) ---------------------
-   Base `.nvd-reveal`. Variants set initial transform; `.is-in` clears.    */
-html.nvd-js .nvd-reveal { transition: opacity var(--nvd-t-reveal) var(--nvd-ease), transform var(--nvd-t-reveal) var(--nvd-ease); }
+/* Hover/focus polish. No hidden content, no layout-shifting transforms. */
+.nvd-nav a,
+.nvd-header__contact,
+.nvd-footer__links a,
+.nvd-footer__legal-list a { transition: color var(--nvd-t-hover) var(--nvd-ease), border-color var(--nvd-t-hover) var(--nvd-ease); }
+.nvd-feature-card__icon,
+.nvd-stat__icon { transition: color var(--nvd-t-hover) var(--nvd-ease), background-color var(--nvd-t-hover) var(--nvd-ease); }
+.nvd-card:hover .nvd-feature-card__icon,
+.nvd-card:focus-within .nvd-feature-card__icon { color: var(--color-primary-bright); }
+.nvd-portfolio-card__media img { transition: transform 0.4s var(--nvd-ease); }
+a.nvd-portfolio-card:hover .nvd-portfolio-card__media img { transform: scale(1.03); }
+.nvd-button__icon { transition: transform 0.2s var(--nvd-ease); }
+.nvd-button:hover .nvd-button__icon { transform: translateX(2px); }
 
-/* B. directional */
-html.nvd-js .nvd-reveal--x { transform: translateX(18px); }
-/* F. subtle scale */
-html.nvd-js .nvd-reveal--scale { transform: scale(0.97); }
-/* D. image fade (opacity/transform only) */
-html.nvd-js .nvd-reveal--mask { opacity: 0; transform: translateY(10px); }
-html.nvd-js .nvd-reveal--mask.is-in { opacity: 1; transform: none; }
-/* E. timeline progression (connecting line) */
-html.nvd-js .nvd-reveal--line { transform: scaleX(0); transform-origin: left; transition: transform var(--nvd-t-reveal) var(--nvd-ease); opacity: 1; }
-html.nvd-js .nvd-reveal--line.is-in { transform: scaleX(1); }
-
-/* ---- Per-section composition (distinct, not random) ------------------- */
-/* Services: staggered + slight directional; icon + border transitions */
-.nvd-section--services .nvd-card.nvd-reveal { transform: translateY(20px); }
-.nvd-section--services .nvd-card:nth-child(odd).nvd-reveal { transform: translateY(20px) translateX(-8px); }
-.nvd-section--services .nvd-card:nth-child(even).nvd-reveal { transform: translateY(20px) translateX(8px); }
-.nvd-section--services .nvd-feature-card__icon { transition: transform var(--nvd-t-hover) var(--nvd-ease), background-color var(--nvd-t-hover) var(--nvd-ease), border-color var(--nvd-t-hover) var(--nvd-ease); }
-.nvd-section--services .nvd-card:hover .nvd-feature-card__icon { transform: translateY(-2px); }
-.nvd-card { transition: border-color var(--nvd-t-hover) var(--nvd-ease), background-color var(--nvd-t-hover) var(--nvd-ease), transform var(--nvd-t-hover) var(--nvd-ease); }
-
-/* Process: sequential + step indicator feedback; connecting line reveal */
-.nvd-section--process .nvd-card.nvd-reveal { transform: translateY(16px); }
-.nvd-section--process .nvd-feature-card__number { transition: color var(--nvd-t-hover) var(--nvd-ease), transform var(--nvd-t-hover) var(--nvd-ease); }
-.nvd-section--process .nvd-card:hover .nvd-feature-card__number { color: var(--color-primary-bright); }
-.nvd-section--process .nvd-feature-card__icon { transition: transform var(--nvd-t-hover) var(--nvd-ease); }
-.nvd-section--process .nvd-card:hover .nvd-feature-card__icon { transform: scale(1.06); }
-/* optional connecting accent line reveal */
+/* Static process connector: decorative, non-text, pointer-transparent. */
 .nvd-process__grid { position: relative; }
 .nvd-process__grid::after {
-	content: ""; position: absolute; left: 0; right: 0; top: 1.6rem; height: 1px;
-	background: linear-gradient(90deg, transparent, var(--color-border-strong), transparent);
-	transform-origin: left; transform: scaleX(1); pointer-events: none; z-index: 0; opacity: 0.5;
-}
-@media (prefers-reduced-motion: no-preference) {
-	html.nvd-js .nvd-section--process .nvd-process__grid::after { transform: scaleX(0); transition: transform var(--nvd-t-reveal) var(--nvd-ease); }
-	html.nvd-js .nvd-section--process.is-in .nvd-process__grid::after { transform: scaleX(1); }
-}
-
-/* Benefits: different composition (directional x + delayed icons) */
-.nvd-section--advantages .nvd-card.nvd-reveal { transform: translateX(16px); }
-.nvd-section--advantages .nvd-card:nth-child(even).nvd-reveal { transform: translateX(-16px); }
-.nvd-section--advantages .nvd-feature-card__icon { transition: transform var(--nvd-t-hover) var(--nvd-ease), background-color var(--nvd-t-hover) var(--nvd-ease); }
-.nvd-section--advantages .nvd-card:hover .nvd-feature-card__icon { transform: rotate(4deg) scale(1.05); }
-.nvd-section--advantages .nvd-advantages__panel { transition: border-color var(--nvd-t-bg) var(--nvd-ease); }
-
-/* Pricing: subtle scale + featured emphasis + feature stagger; price not excessive */
-.nvd-section--pricing .nvd-pricing-card.nvd-reveal { transform: scale(0.97) translateY(12px); }
-.nvd-section--pricing .nvd-pricing-card--featured.nvd-reveal { transform: scale(0.97) translateY(12px); }
-.nvd-pricing-card__feature { transition: color var(--nvd-t-hover) var(--nvd-ease); }
-.nvd-pricing-card__cta { transition: background-color var(--nvd-t-hover) var(--nvd-ease), border-color var(--nvd-t-hover) var(--nvd-ease), transform var(--nvd-t-hover) var(--nvd-ease); }
-.nvd-pricing-card__cta:hover { transform: translateY(-1px); }
-/* feature list short stagger */
-@media (prefers-reduced-motion: no-preference) {
-	html.nvd-js .nvd-pricing-card.is-in .nvd-pricing-card__feature { animation: nvd-fade-up 0.5s var(--nvd-ease) both; }
-	html.nvd-js .nvd-pricing-card.is-in .nvd-pricing-card__feature:nth-child(1) { animation-delay: 0.10s; }
-	html.nvd-js .nvd-pricing-card.is-in .nvd-pricing-card__feature:nth-child(2) { animation-delay: 0.16s; }
-	html.nvd-js .nvd-pricing-card.is-in .nvd-pricing-card__feature:nth-child(3) { animation-delay: 0.22s; }
-	html.nvd-js .nvd-pricing-card.is-in .nvd-pricing-card__feature:nth-child(4) { animation-delay: 0.28s; }
-	html.nvd-js .nvd-pricing-card.is-in .nvd-pricing-card__feature:nth-child(5) { animation-delay: 0.34s; }
-	html.nvd-js .nvd-pricing-card.is-in .nvd-pricing-card__feature:nth-child(6) { animation-delay: 0.40s; }
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 1.6rem;
+	height: 1px;
+	background: linear-gradient(90deg, transparent, var(--color-border), transparent);
+	pointer-events: none;
+	z-index: 0;
+	opacity: 0.5;
 }
 
-/* Portfolio: stagger + image fade + restrained hover + smooth carousel */
-.nvd-section--portfolio .nvd-portfolio-card.nvd-reveal { transform: translateY(18px); }
-.nvd-portfolio-card__media { position: relative; overflow: hidden; }
-@media (prefers-reduced-motion: no-preference) {
-	html.nvd-js .nvd-portfolio-card.nvd-reveal .nvd-portfolio-card__media { opacity: 0; transition: opacity var(--nvd-t-reveal) var(--nvd-ease); }
-	html.nvd-js .nvd-portfolio-card.is-in .nvd-portfolio-card__media { opacity: 1; }
-}
-.nvd-portfolio-card__media img { transition: transform 0.5s var(--nvd-ease); }
-a.nvd-portfolio-card:hover .nvd-portfolio-card__media img { transform: scale(1.03); }
-.nvd-portfolio-card__arrow, .nvd-portfolio__arrow { transition: border-color var(--nvd-t-hover) var(--nvd-ease), color var(--nvd-t-hover) var(--nvd-ease), transform var(--nvd-t-hover) var(--nvd-ease); }
-
-/* Security: different stagger + icon transitions */
-.nvd-section--security .nvd-card.nvd-reveal { transform: translateY(14px); }
-.nvd-section--security .nvd-card:nth-child(3n+1).nvd-reveal { transform: translateY(14px) translateX(-6px); }
-.nvd-section--security .nvd-card:nth-child(3n).nvd-reveal { transform: translateY(14px) translateX(6px); }
-.nvd-section--security .nvd-feature-card__icon { transition: transform var(--nvd-t-hover) var(--nvd-ease), background-color var(--nvd-t-hover) var(--nvd-ease); }
-.nvd-section--security .nvd-card:hover .nvd-feature-card__icon { transform: scale(1.06); }
-
-/* Statistics: sequential + labels slightly delayed */
-.nvd-section--statistics .nvd-stat.nvd-reveal { transform: translateY(16px); }
-.nvd-section--statistics .nvd-stat__value { transition: transform var(--nvd-t-hover) var(--nvd-ease); }
-.nvd-section--statistics .nvd-stat:hover .nvd-stat__value { transform: scale(1.03); }
-.nvd-stat__label { transition: color var(--nvd-t-hover) var(--nvd-ease); }
-.nvd-stat__icon { transition: transform var(--nvd-t-hover) var(--nvd-ease); }
-.nvd-stat:hover .nvd-stat__icon { transform: scale(1.06); }
-
-/* Footer: subtle column reveal + link transitions; blends into previous */
-.nvd-footer .nvd-footer__col.nvd-reveal { transform: translateY(14px); }
-.nvd-footer__links a, .nvd-footer__legal-list a, .nvd-footer__contact-item a, .nvd-footer__social a { transition: color var(--nvd-t-hover) var(--nvd-ease); }
-
-/* ---- Card stagger tuning (70–120ms) ---------------------------------- */
-html.nvd-js .nvd-reveal { --nvd-stagger: 0.09s; }
-
-/* ======================================================================
-   REDUCED MOTION — extended kill-switch for all new motion + snapping
-   ====================================================================== */
 @media (prefers-reduced-motion: reduce) {
-	html { scroll-snap-type: none !important; scroll-behavior: auto !important; }
-	.nvd-section::before, .nvd-hero::before, .nvd-footer::before { /* static atmosphere stays; no motion */ }
-	html.nvd-js .nvd-reveal--x, html.nvd-js .nvd-reveal--scale, html.nvd-js .nvd-reveal--mask, html.nvd-js .nvd-reveal--line { transform: none !important; opacity: 1 !important; }
-	html.nvd-js .nvd-reveal--mask, html.nvd-js .nvd-reveal--line { transition: none !important; }
-	.nvd-section--process .nvd-process__grid::after { transform: scaleX(1) !important; transition: none !important; }
-	.nvd-section--services .nvd-card:hover .nvd-feature-card__icon,
-	.nvd-section--advantages .nvd-card:hover .nvd-feature-card__icon,
-	.nvd-section--process .nvd-card:hover .nvd-feature-card__icon,
-	.nvd-section--process .nvd-card:hover .nvd-feature-card__number,
-	.nvd-section--security .nvd-card:hover .nvd-feature-card__icon,
-	.nvd-section--statistics .nvd-stat:hover .nvd-stat__icon,
-	.nvd-section--statistics .nvd-stat:hover .nvd-stat__value { transform: none !important; }
-	a.nvd-portfolio-card:hover .nvd-portfolio-card__media img { transform: none !important; }
-	.nvd-pricing-card__cta:hover, .nvd-pricing-card:hover { transform: none !important; }
 	.nvd-header { animation: none !important; }
-	.nvd-header__nav, .nvd-header__actions { animation: none !important; }
-	html.nvd-js .nvd-pricing-card.is-in .nvd-pricing-card__feature { animation: none !important; opacity: 1 !important; }
-	html.nvd-js .nvd-portfolio-card.nvd-reveal .nvd-portfolio-card__media { opacity: 1 !important; }
-	html.nvd-js .nvd-portfolio-card.is-in .nvd-portfolio-card__media { opacity: 1 !important; }
+	.nvd-portfolio-card__media img,
+	a.nvd-portfolio-card:hover .nvd-portfolio-card__media img { transform: none !important; transition: none !important; }
+	.nvd-button__icon,
+	.nvd-button:hover .nvd-button__icon { transform: none !important; transition: none !important; }
 }

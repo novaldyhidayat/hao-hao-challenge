@@ -25,7 +25,7 @@ $next    = nvd_row_string( $d, 'next_label', __( 'Next projects', 'novaldy-custo
 $visible = 5;
 $total   = count( $items );
 ?>
-<section class="nvd-section nvd-section--portfolio" aria-labelledby="nvd-portfolio-heading">
+<section id="work" class="nvd-section nvd-section--portfolio" aria-labelledby="nvd-portfolio-heading" tabindex="-1">
 	<div class="nvd-container">
 
 		<div class="nvd-portfolio__bar">

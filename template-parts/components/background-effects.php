@@ -27,6 +27,4 @@ $variant = isset( $args['variant'] ) && 'section' === $args['variant'] ? 'sectio
 	<span class="nvd-atmosphere__bracket nvd-atmosphere__bracket--tr"></span>
 	<span class="nvd-atmosphere__bracket nvd-atmosphere__bracket--bl"></span>
 	<span class="nvd-atmosphere__bracket nvd-atmosphere__bracket--br"></span>
-	<span class="nvd-atmosphere__hud nvd-atmosphere__hud--top">SYS // 01 — ONLINE</span>
-	<span class="nvd-atmosphere__hud nvd-atmosphere__hud--bottom">BUILD · SHIP · GROW</span>
 </div>

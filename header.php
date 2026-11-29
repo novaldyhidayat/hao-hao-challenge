@@ -37,16 +37,7 @@ $nvd_contact_url   = nvd_row_string( $nvd_header, 'contact_url' );
 	<div class="nvd-container nvd-header__inner">
 
 		<div class="nvd-header__brand">
-			<a class="nvd-header__logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home" aria-label="<?php echo esc_attr( sprintf( __( '%s home', 'novaldy-custom' ), wp_strip_all_tags( (string) get_bloginfo( 'name' ) ) ) ); ?>">
-				<?php
-				if ( has_custom_logo() ) {
-					the_custom_logo();
-				} else {
-					// Fall back to site name (WordPress setting), never a hardcoded company name.
-					echo '<span class="nvd-header__wordmark">' . esc_html( get_bloginfo( 'name' ) ) . '</span>';
-				}
-				?>
-			</a>
+			<?php nvd_component( 'site-logo', array( 'variant' => 'full' ) ); ?>
 		</div>
 
 		<nav id="nvd-header-nav" class="nvd-header__nav" aria-label="<?php esc_attr_e( 'Primary', 'novaldy-custom' ); ?>">

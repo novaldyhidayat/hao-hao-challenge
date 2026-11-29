@@ -22,7 +22,7 @@ $stats   = isset( $d['stats'] ) && is_array( $d['stats'] ) ? $d['stats'] : array
 // Never render more than four panels (2x2); do not fabricate extras.
 $stats = array_slice( $stats, 0, 4 );
 ?>
-<section class="nvd-section nvd-section--statistics" aria-labelledby="nvd-statistics-heading">
+<section id="metrics" class="nvd-section nvd-section--statistics" aria-labelledby="nvd-statistics-heading" tabindex="-1">
 	<div class="nvd-container nvd-statistics__inner">
 
 		<div class="nvd-statistics__copy">

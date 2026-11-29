@@ -46,15 +46,9 @@ $nvd_footer_useful_meta = isset( $nvd_footer['useful_links'] ) && is_array( $nvd
 		<div class="nvd-footer__grid">
 
 			<div class="nvd-footer__col nvd-footer__col--brand">
-				<a class="nvd-footer__logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home" aria-label="<?php echo esc_attr( sprintf( __( '%s home', 'novaldy-custom' ), wp_strip_all_tags( (string) get_bloginfo( 'name' ) ) ) ); ?>">
-					<?php
-					if ( has_custom_logo() ) {
-						the_custom_logo();
-					} else {
-						echo '<span class="nvd-header__wordmark">' . esc_html( get_bloginfo( 'name' ) ) . '</span>';
-					}
-					?>
-				</a>
+				<div class="nvd-footer__logo">
+					<?php nvd_component( 'site-logo', array( 'variant' => 'compact' ) ); ?>
+				</div>
 
 				<?php if ( '' !== $nvd_description ) : ?>
 					<p class="nvd-footer__description"><?php echo esc_html( $nvd_description ); ?></p>

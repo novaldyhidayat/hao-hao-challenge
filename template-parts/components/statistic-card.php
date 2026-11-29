@@ -20,7 +20,7 @@ if ( '' === $value && '' === $label ) {
 	return;
 }
 ?>
-<div class="nvd-stat <?php echo esc_attr( $class ); ?>">
+<div class="nvd-card nvd-stat <?php echo esc_attr( $class ); ?>">
 	<span class="nvd-stat__icon"><?php nvd_icon_out( $icon ); ?></span>
 	<div class="nvd-stat__body">
 		<?php if ( '' !== $value ) : ?><p class="nvd-stat__value" data-nvd-count="<?php echo esc_attr( $value ); ?>"><?php echo esc_html( $value ); ?></p><?php endif; ?>

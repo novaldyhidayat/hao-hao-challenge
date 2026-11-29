@@ -26,7 +26,7 @@ $cta_label = isset( $args['cta_label'] ) ? (string) $args['cta_label'] : '';
 $cta_url   = isset( $args['cta_url'] ) ? (string) $args['cta_url'] : '';
 $featured  = ! empty( $args['featured'] );
 ?>
-<article class="nvd-pricing-card <?php echo $featured ? 'nvd-pricing-card--featured' : ''; ?>">
+<article class="nvd-card nvd-pricing-card <?php echo $featured ? 'nvd-pricing-card--featured' : ''; ?>">
 
 	<div class="nvd-pricing-card__main">
 		<?php if ( '' !== $note ) : ?><span class="nvd-pricing-card__note"><?php echo esc_html( $note ); ?></span><?php endif; ?>
