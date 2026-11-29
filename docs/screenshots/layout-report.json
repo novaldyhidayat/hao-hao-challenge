@@ -1,0 +1,1286 @@
+{
+  "url": "http://trial.local/",
+  "browser": "Firefox Developer Edition (headless, WebDriver BiDi)",
+  "generatedAt": "2026-11-29T12:09:30.942Z",
+  "widths": [
+    {
+      "requestedWidth": 1440,
+      "measured": {
+        "url": "http://trial.local/",
+        "title": "trial",
+        "readyState": "complete",
+        "clientWidth": 1425,
+        "innerWidth": 1440,
+        "scrollWidth": 1425,
+        "bodyScrollWidth": 1425,
+        "overflowingElements": [],
+        "pricingCards": [
+          {
+            "x": 133,
+            "y": 3282,
+            "width": 555,
+            "height": 839
+          },
+          {
+            "x": 737,
+            "y": 3282,
+            "width": 555,
+            "height": 839
+          }
+        ],
+        "pricingSideBySide": true,
+        "carouselSlides": [
+          {
+            "x": 125,
+            "y": 4373,
+            "width": 216,
+            "height": 282
+          },
+          {
+            "x": 365,
+            "y": 4373,
+            "width": 216,
+            "height": 282
+          },
+          {
+            "x": 605,
+            "y": 4373,
+            "width": 216,
+            "height": 282
+          },
+          {
+            "x": 845,
+            "y": 4373,
+            "width": 216,
+            "height": 282
+          },
+          {
+            "x": 1085,
+            "y": 4373,
+            "width": 216,
+            "height": 282
+          }
+        ],
+        "heroText": "WE BUILD, SHIP ANDGROW YOUR DIGITALBUSINESS",
+        "heroBreaks": 2,
+        "heroMarkText": "BUILD",
+        "heroMarkColor": "rgb(97, 232, 91)",
+        "heroCyanText": "SHIP",
+        "heroCyanColor": "rgb(71, 217, 232)",
+        "h1Count": 1,
+        "headingLevels": [
+          1,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2
+        ],
+        "emptyHrefCount": 0,
+        "formLabels": [
+          "Leave this field empty",
+          "Full Name *",
+          "Email Address *",
+          "Phone or WhatsApp",
+          "What Do You Need?",
+          "Estimated Budget",
+          "Project Details"
+        ],
+        "formFieldCount": 6,
+        "loadedImages": 2,
+        "totalImages": 7,
+        "imageDetails": [
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/logo.png",
+            "loading": "eager",
+            "complete": true,
+            "naturalWidth": 240
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-1-720x480.png",
+            "loading": "lazy",
+            "complete": false,
+            "naturalWidth": 0
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-2-720x480.png",
+            "loading": "lazy",
+            "complete": false,
+            "naturalWidth": 0
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-3-720x480.png",
+            "loading": "lazy",
+            "complete": false,
+            "naturalWidth": 0
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-4-720x480.png",
+            "loading": "lazy",
+            "complete": false,
+            "naturalWidth": 0
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-5-720x480.png",
+            "loading": "lazy",
+            "complete": false,
+            "naturalWidth": 0
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/logo.png",
+            "loading": "eager",
+            "complete": true,
+            "naturalWidth": 240
+          }
+        ],
+        "sectionOrder": [
+          "nvd-header",
+          "nvd-hero",
+          "nvd-section--services",
+          "nvd-section--process",
+          "nvd-section--advantages",
+          "nvd-section--pricing",
+          "nvd-section--portfolio",
+          "nvd-section--security",
+          "nvd-section--statistics",
+          "nvd-footer"
+        ],
+        "contentWidth": 1240,
+        "carouselTrackTabindex": "0",
+        "carouselTrackLabel": "Project carousel — use the left and right arrow keys to browse",
+        "navToggleExists": true,
+        "jsEnhanced": true,
+        "a11y": {
+          "duplicateIds": [],
+          "unlabeledControls": [],
+          "unnamedLinks": [],
+          "imgsNoAlt": 0,
+          "hiddenFocusable": 0,
+          "landmarks": {
+            "header": 9,
+            "main": 1,
+            "footer": 1,
+            "nav": 4,
+            "status": 1
+          },
+          "headingJumps": 0
+        }
+      },
+      "imageLoad": {
+        "total": 7,
+        "loaded": 7,
+        "failed": []
+      },
+      "interaction": null,
+      "screenshot": "docs/screenshots/home-1440.png",
+      "pricingScreenshot": "docs/screenshots/home-1440-pricing.png",
+      "noHorizontalOverflow": true,
+      "pricingEqualSideBySide": true
+    },
+    {
+      "requestedWidth": 1280,
+      "measured": {
+        "url": "http://trial.local/",
+        "title": "trial",
+        "readyState": "complete",
+        "clientWidth": 1265,
+        "innerWidth": 1280,
+        "scrollWidth": 1265,
+        "bodyScrollWidth": 1265,
+        "overflowingElements": [],
+        "pricingCards": [
+          {
+            "x": 53,
+            "y": 3394,
+            "width": 555,
+            "height": 834
+          },
+          {
+            "x": 657,
+            "y": 3394,
+            "width": 555,
+            "height": 834
+          }
+        ],
+        "pricingSideBySide": true,
+        "carouselSlides": [
+          {
+            "x": 45,
+            "y": 4465,
+            "width": 376,
+            "height": 361
+          },
+          {
+            "x": 445,
+            "y": 4465,
+            "width": 376,
+            "height": 361
+          },
+          {
+            "x": 845,
+            "y": 4465,
+            "width": 376,
+            "height": 361
+          },
+          {
+            "x": 1245,
+            "y": 4465,
+            "width": 376,
+            "height": 361
+          },
+          {
+            "x": 1645,
+            "y": 4465,
+            "width": 376,
+            "height": 361
+          }
+        ],
+        "heroText": "WE BUILD, SHIP ANDGROW YOUR DIGITALBUSINESS",
+        "heroBreaks": 2,
+        "heroMarkText": "BUILD",
+        "heroMarkColor": "rgb(97, 232, 91)",
+        "heroCyanText": "SHIP",
+        "heroCyanColor": "rgb(71, 217, 232)",
+        "h1Count": 1,
+        "headingLevels": [
+          1,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2
+        ],
+        "emptyHrefCount": 0,
+        "formLabels": [
+          "Leave this field empty",
+          "Full Name *",
+          "Email Address *",
+          "Phone or WhatsApp",
+          "What Do You Need?",
+          "Estimated Budget",
+          "Project Details"
+        ],
+        "formFieldCount": 6,
+        "loadedImages": 7,
+        "totalImages": 7,
+        "imageDetails": [
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/logo.png",
+            "loading": "eager",
+            "complete": true,
+            "naturalWidth": 240
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-1-720x480.png",
+            "loading": "lazy",
+            "complete": true,
+            "naturalWidth": 374
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-2-720x480.png",
+            "loading": "lazy",
+            "complete": true,
+            "naturalWidth": 374
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-3-720x480.png",
+            "loading": "lazy",
+            "complete": true,
+            "naturalWidth": 374
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-4-720x480.png",
+            "loading": "lazy",
+            "complete": true,
+            "naturalWidth": 374
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-5-720x480.png",
+            "loading": "lazy",
+            "complete": true,
+            "naturalWidth": 374
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/logo.png",
+            "loading": "eager",
+            "complete": true,
+            "naturalWidth": 240
+          }
+        ],
+        "sectionOrder": [
+          "nvd-header",
+          "nvd-hero",
+          "nvd-section--services",
+          "nvd-section--process",
+          "nvd-section--advantages",
+          "nvd-section--pricing",
+          "nvd-section--portfolio",
+          "nvd-section--security",
+          "nvd-section--statistics",
+          "nvd-footer"
+        ],
+        "contentWidth": 1240,
+        "carouselTrackTabindex": "0",
+        "carouselTrackLabel": "Project carousel — use the left and right arrow keys to browse",
+        "navToggleExists": true,
+        "jsEnhanced": true,
+        "a11y": {
+          "duplicateIds": [],
+          "unlabeledControls": [],
+          "unnamedLinks": [],
+          "imgsNoAlt": 0,
+          "hiddenFocusable": 0,
+          "landmarks": {
+            "header": 9,
+            "main": 1,
+            "footer": 1,
+            "nav": 4,
+            "status": 1
+          },
+          "headingJumps": 0
+        }
+      },
+      "imageLoad": {
+        "total": 7,
+        "loaded": 7,
+        "failed": []
+      },
+      "interaction": null,
+      "screenshot": "docs/screenshots/home-1280.png",
+      "pricingScreenshot": null,
+      "noHorizontalOverflow": true,
+      "pricingEqualSideBySide": true
+    },
+    {
+      "requestedWidth": 1024,
+      "measured": {
+        "url": "http://trial.local/",
+        "title": "trial",
+        "readyState": "complete",
+        "clientWidth": 1009,
+        "innerWidth": 1024,
+        "scrollWidth": 1009,
+        "bodyScrollWidth": 1009,
+        "overflowingElements": [],
+        "pricingCards": [
+          {
+            "x": 38,
+            "y": 3415,
+            "width": 444,
+            "height": 824
+          },
+          {
+            "x": 527,
+            "y": 3415,
+            "width": 444,
+            "height": 824
+          }
+        ],
+        "pricingSideBySide": true,
+        "carouselSlides": [
+          {
+            "x": 31,
+            "y": 4450,
+            "width": 300,
+            "height": 313
+          },
+          {
+            "x": 355,
+            "y": 4450,
+            "width": 300,
+            "height": 313
+          },
+          {
+            "x": 678,
+            "y": 4450,
+            "width": 300,
+            "height": 313
+          },
+          {
+            "x": 1002,
+            "y": 4450,
+            "width": 300,
+            "height": 313
+          },
+          {
+            "x": 1326,
+            "y": 4450,
+            "width": 300,
+            "height": 313
+          }
+        ],
+        "heroText": "WE BUILD, SHIP ANDGROW YOUR DIGITALBUSINESS",
+        "heroBreaks": 2,
+        "heroMarkText": "BUILD",
+        "heroMarkColor": "rgb(97, 232, 91)",
+        "heroCyanText": "SHIP",
+        "heroCyanColor": "rgb(71, 217, 232)",
+        "h1Count": 1,
+        "headingLevels": [
+          1,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2
+        ],
+        "emptyHrefCount": 0,
+        "formLabels": [
+          "Leave this field empty",
+          "Full Name *",
+          "Email Address *",
+          "Phone or WhatsApp",
+          "What Do You Need?",
+          "Estimated Budget",
+          "Project Details"
+        ],
+        "formFieldCount": 6,
+        "loadedImages": 7,
+        "totalImages": 7,
+        "imageDetails": [
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/logo.png",
+            "loading": "eager",
+            "complete": true,
+            "naturalWidth": 240
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-1-360x240.png",
+            "loading": "lazy",
+            "complete": true,
+            "naturalWidth": 298
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-2-360x240.png",
+            "loading": "lazy",
+            "complete": true,
+            "naturalWidth": 298
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-3-360x240.png",
+            "loading": "lazy",
+            "complete": true,
+            "naturalWidth": 298
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-4-360x240.png",
+            "loading": "lazy",
+            "complete": true,
+            "naturalWidth": 298
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-5-360x240.png",
+            "loading": "lazy",
+            "complete": true,
+            "naturalWidth": 298
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/logo.png",
+            "loading": "eager",
+            "complete": true,
+            "naturalWidth": 240
+          }
+        ],
+        "sectionOrder": [
+          "nvd-header",
+          "nvd-hero",
+          "nvd-section--services",
+          "nvd-section--process",
+          "nvd-section--advantages",
+          "nvd-section--pricing",
+          "nvd-section--portfolio",
+          "nvd-section--security",
+          "nvd-section--statistics",
+          "nvd-footer"
+        ],
+        "contentWidth": 1009,
+        "carouselTrackTabindex": "0",
+        "carouselTrackLabel": "Project carousel — use the left and right arrow keys to browse",
+        "navToggleExists": true,
+        "jsEnhanced": true,
+        "a11y": {
+          "duplicateIds": [],
+          "unlabeledControls": [],
+          "unnamedLinks": [],
+          "imgsNoAlt": 0,
+          "hiddenFocusable": 0,
+          "landmarks": {
+            "header": 9,
+            "main": 1,
+            "footer": 1,
+            "nav": 4,
+            "status": 1
+          },
+          "headingJumps": 0
+        }
+      },
+      "imageLoad": {
+        "total": 7,
+        "loaded": 7,
+        "failed": []
+      },
+      "interaction": null,
+      "screenshot": "docs/screenshots/home-1024.png",
+      "pricingScreenshot": null,
+      "noHorizontalOverflow": true,
+      "pricingEqualSideBySide": true
+    },
+    {
+      "requestedWidth": 768,
+      "measured": {
+        "url": "http://trial.local/",
+        "title": "trial",
+        "readyState": "complete",
+        "clientWidth": 753,
+        "innerWidth": 768,
+        "scrollWidth": 753,
+        "bodyScrollWidth": 753,
+        "overflowingElements": [],
+        "pricingCards": [
+          {
+            "x": 34,
+            "y": 4614,
+            "width": 686,
+            "height": 771
+          },
+          {
+            "x": 34,
+            "y": 5441,
+            "width": 686,
+            "height": 803
+          }
+        ],
+        "pricingSideBySide": false,
+        "carouselSlides": [
+          {
+            "x": 23,
+            "y": 6448,
+            "width": 341,
+            "height": 339
+          },
+          {
+            "x": 389,
+            "y": 6448,
+            "width": 341,
+            "height": 339
+          },
+          {
+            "x": 754,
+            "y": 6448,
+            "width": 341,
+            "height": 339
+          },
+          {
+            "x": 1119,
+            "y": 6448,
+            "width": 341,
+            "height": 339
+          },
+          {
+            "x": 1485,
+            "y": 6448,
+            "width": 341,
+            "height": 339
+          }
+        ],
+        "heroText": "WE BUILD, SHIP ANDGROW YOUR DIGITALBUSINESS",
+        "heroBreaks": 2,
+        "heroMarkText": "BUILD",
+        "heroMarkColor": "rgb(97, 232, 91)",
+        "heroCyanText": "SHIP",
+        "heroCyanColor": "rgb(71, 217, 232)",
+        "h1Count": 1,
+        "headingLevels": [
+          1,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2
+        ],
+        "emptyHrefCount": 0,
+        "formLabels": [
+          "Leave this field empty",
+          "Full Name *",
+          "Email Address *",
+          "Phone or WhatsApp",
+          "What Do You Need?",
+          "Estimated Budget",
+          "Project Details"
+        ],
+        "formFieldCount": 6,
+        "loadedImages": 7,
+        "totalImages": 7,
+        "imageDetails": [
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/logo.png",
+            "loading": "eager",
+            "complete": true,
+            "naturalWidth": 240
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-1-360x240.png",
+            "loading": "lazy",
+            "complete": true,
+            "naturalWidth": 339
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-2-360x240.png",
+            "loading": "lazy",
+            "complete": true,
+            "naturalWidth": 339
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-3-360x240.png",
+            "loading": "lazy",
+            "complete": true,
+            "naturalWidth": 339
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-4-360x240.png",
+            "loading": "lazy",
+            "complete": true,
+            "naturalWidth": 339
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-5-360x240.png",
+            "loading": "lazy",
+            "complete": true,
+            "naturalWidth": 339
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/logo.png",
+            "loading": "eager",
+            "complete": true,
+            "naturalWidth": 240
+          }
+        ],
+        "sectionOrder": [
+          "nvd-header",
+          "nvd-hero",
+          "nvd-section--services",
+          "nvd-section--process",
+          "nvd-section--advantages",
+          "nvd-section--pricing",
+          "nvd-section--portfolio",
+          "nvd-section--security",
+          "nvd-section--statistics",
+          "nvd-footer"
+        ],
+        "contentWidth": 753,
+        "carouselTrackTabindex": "0",
+        "carouselTrackLabel": "Project carousel — use the left and right arrow keys to browse",
+        "navToggleExists": true,
+        "jsEnhanced": true,
+        "a11y": {
+          "duplicateIds": [],
+          "unlabeledControls": [],
+          "unnamedLinks": [],
+          "imgsNoAlt": 0,
+          "hiddenFocusable": 0,
+          "landmarks": {
+            "header": 9,
+            "main": 1,
+            "footer": 1,
+            "nav": 4,
+            "status": 1
+          },
+          "headingJumps": 0
+        }
+      },
+      "imageLoad": {
+        "total": 7,
+        "loaded": 7,
+        "failed": []
+      },
+      "interaction": null,
+      "screenshot": "docs/screenshots/home-768.png",
+      "pricingScreenshot": null,
+      "noHorizontalOverflow": true,
+      "pricingEqualSideBySide": true
+    },
+    {
+      "requestedWidth": 390,
+      "measured": {
+        "url": "http://trial.local/",
+        "title": "trial",
+        "readyState": "complete",
+        "clientWidth": 375,
+        "innerWidth": 390,
+        "scrollWidth": 375,
+        "bodyScrollWidth": 375,
+        "overflowingElements": [],
+        "pricingCards": [
+          {
+            "x": 21,
+            "y": 6387,
+            "width": 333,
+            "height": 740
+          },
+          {
+            "x": 21,
+            "y": 7183,
+            "width": 333,
+            "height": 792
+          }
+        ],
+        "pricingSideBySide": false,
+        "carouselSlides": [
+          {
+            "x": 16,
+            "y": 8222,
+            "width": 302,
+            "height": 314
+          },
+          {
+            "x": 342,
+            "y": 8222,
+            "width": 302,
+            "height": 314
+          },
+          {
+            "x": 668,
+            "y": 8222,
+            "width": 302,
+            "height": 314
+          },
+          {
+            "x": 994,
+            "y": 8222,
+            "width": 302,
+            "height": 314
+          },
+          {
+            "x": 1319,
+            "y": 8222,
+            "width": 302,
+            "height": 314
+          }
+        ],
+        "heroText": "WE BUILD, SHIP ANDGROW YOUR DIGITALBUSINESS",
+        "heroBreaks": 2,
+        "heroMarkText": "BUILD",
+        "heroMarkColor": "rgb(97, 232, 91)",
+        "heroCyanText": "SHIP",
+        "heroCyanColor": "rgb(71, 217, 232)",
+        "h1Count": 1,
+        "headingLevels": [
+          1,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2
+        ],
+        "emptyHrefCount": 0,
+        "formLabels": [
+          "Leave this field empty",
+          "Full Name *",
+          "Email Address *",
+          "Phone or WhatsApp",
+          "What Do You Need?",
+          "Estimated Budget",
+          "Project Details"
+        ],
+        "formFieldCount": 6,
+        "loadedImages": 7,
+        "totalImages": 7,
+        "imageDetails": [
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/logo.png",
+            "loading": "eager",
+            "complete": true,
+            "naturalWidth": 240
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-1-360x240.png",
+            "loading": "lazy",
+            "complete": true,
+            "naturalWidth": 300
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-2-360x240.png",
+            "loading": "lazy",
+            "complete": true,
+            "naturalWidth": 300
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-3-360x240.png",
+            "loading": "lazy",
+            "complete": true,
+            "naturalWidth": 300
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-4-360x240.png",
+            "loading": "lazy",
+            "complete": true,
+            "naturalWidth": 300
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-5-360x240.png",
+            "loading": "lazy",
+            "complete": true,
+            "naturalWidth": 300
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/logo.png",
+            "loading": "eager",
+            "complete": true,
+            "naturalWidth": 240
+          }
+        ],
+        "sectionOrder": [
+          "nvd-header",
+          "nvd-hero",
+          "nvd-section--services",
+          "nvd-section--process",
+          "nvd-section--advantages",
+          "nvd-section--pricing",
+          "nvd-section--portfolio",
+          "nvd-section--security",
+          "nvd-section--statistics",
+          "nvd-footer"
+        ],
+        "contentWidth": 375,
+        "carouselTrackTabindex": "0",
+        "carouselTrackLabel": "Project carousel — use the left and right arrow keys to browse",
+        "navToggleExists": true,
+        "jsEnhanced": true,
+        "a11y": {
+          "duplicateIds": [],
+          "unlabeledControls": [],
+          "unnamedLinks": [],
+          "imgsNoAlt": 0,
+          "hiddenFocusable": 0,
+          "landmarks": {
+            "header": 9,
+            "main": 1,
+            "footer": 1,
+            "nav": 4,
+            "status": 1
+          },
+          "headingJumps": 0
+        }
+      },
+      "imageLoad": {
+        "total": 7,
+        "loaded": 7,
+        "failed": []
+      },
+      "interaction": {
+        "navBefore": "false",
+        "navOpened": "true",
+        "navOpenClass": true,
+        "navClosed": "false",
+        "carouselStart": "translate3d(0px, 0px, 0px)",
+        "carouselAfterClick": "translate3d(-325.833px, 0px, 0px)",
+        "carouselAfterArrowLeft": "translate3d(0px, 0px, 0px)",
+        "formStatus": "Please check the highlighted fields and try again.",
+        "invalidCount": 2,
+        "prevDisabled": true,
+        "nextDisabled": false
+      },
+      "screenshot": "docs/screenshots/home-390.png",
+      "pricingScreenshot": null,
+      "noHorizontalOverflow": true,
+      "pricingEqualSideBySide": true
+    },
+    {
+      "requestedWidth": 360,
+      "measured": {
+        "url": "http://trial.local/",
+        "title": "trial",
+        "readyState": "complete",
+        "clientWidth": 345,
+        "innerWidth": 360,
+        "scrollWidth": 345,
+        "bodyScrollWidth": 345,
+        "overflowingElements": [],
+        "pricingCards": [
+          {
+            "x": 21,
+            "y": 6657,
+            "width": 304,
+            "height": 720
+          },
+          {
+            "x": 21,
+            "y": 7431,
+            "width": 304,
+            "height": 772
+          }
+        ],
+        "pricingSideBySide": false,
+        "carouselSlides": [
+          {
+            "x": 16,
+            "y": 8450,
+            "width": 288,
+            "height": 306
+          },
+          {
+            "x": 328,
+            "y": 8450,
+            "width": 288,
+            "height": 306
+          },
+          {
+            "x": 640,
+            "y": 8450,
+            "width": 288,
+            "height": 306
+          },
+          {
+            "x": 952,
+            "y": 8450,
+            "width": 288,
+            "height": 306
+          },
+          {
+            "x": 1264,
+            "y": 8450,
+            "width": 288,
+            "height": 306
+          }
+        ],
+        "heroText": "WE BUILD, SHIP ANDGROW YOUR DIGITALBUSINESS",
+        "heroBreaks": 2,
+        "heroMarkText": "BUILD",
+        "heroMarkColor": "rgb(97, 232, 91)",
+        "heroCyanText": "SHIP",
+        "heroCyanColor": "rgb(71, 217, 232)",
+        "h1Count": 1,
+        "headingLevels": [
+          1,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2
+        ],
+        "emptyHrefCount": 0,
+        "formLabels": [
+          "Leave this field empty",
+          "Full Name *",
+          "Email Address *",
+          "Phone or WhatsApp",
+          "What Do You Need?",
+          "Estimated Budget",
+          "Project Details"
+        ],
+        "formFieldCount": 6,
+        "loadedImages": 7,
+        "totalImages": 7,
+        "imageDetails": [
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/logo.png",
+            "loading": "eager",
+            "complete": true,
+            "naturalWidth": 240
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-1-360x240.png",
+            "loading": "lazy",
+            "complete": true,
+            "naturalWidth": 286
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-2-360x240.png",
+            "loading": "lazy",
+            "complete": true,
+            "naturalWidth": 286
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-3-360x240.png",
+            "loading": "lazy",
+            "complete": true,
+            "naturalWidth": 286
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-4-360x240.png",
+            "loading": "lazy",
+            "complete": true,
+            "naturalWidth": 286
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/portfolio-5-360x240.png",
+            "loading": "lazy",
+            "complete": true,
+            "naturalWidth": 286
+          },
+          {
+            "src": "http://trial.local/wp-content/uploads/2026/11/logo.png",
+            "loading": "eager",
+            "complete": true,
+            "naturalWidth": 240
+          }
+        ],
+        "sectionOrder": [
+          "nvd-header",
+          "nvd-hero",
+          "nvd-section--services",
+          "nvd-section--process",
+          "nvd-section--advantages",
+          "nvd-section--pricing",
+          "nvd-section--portfolio",
+          "nvd-section--security",
+          "nvd-section--statistics",
+          "nvd-footer"
+        ],
+        "contentWidth": 345,
+        "carouselTrackTabindex": "0",
+        "carouselTrackLabel": "Project carousel — use the left and right arrow keys to browse",
+        "navToggleExists": true,
+        "jsEnhanced": true,
+        "a11y": {
+          "duplicateIds": [],
+          "unlabeledControls": [],
+          "unnamedLinks": [],
+          "imgsNoAlt": 0,
+          "hiddenFocusable": 0,
+          "landmarks": {
+            "header": 9,
+            "main": 1,
+            "footer": 1,
+            "nav": 4,
+            "status": 1
+          },
+          "headingJumps": 0
+        }
+      },
+      "imageLoad": {
+        "total": 7,
+        "loaded": 7,
+        "failed": []
+      },
+      "interaction": null,
+      "screenshot": "docs/screenshots/home-360.png",
+      "pricingScreenshot": "docs/screenshots/home-360-pricing.png",
+      "noHorizontalOverflow": true,
+      "pricingEqualSideBySide": true
+    }
+  ],
+  "consoleErrors": []
+}

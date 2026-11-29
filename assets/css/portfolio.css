@@ -1,12 +1,23 @@
-/** SECTION 7 — Portfolio carousel. */
+/** SECTION 7 — Portfolio: native horizontal gallery with scroll snap. */
 .nvd-section--portfolio { background-color: var(--color-surface); }
 
-.nvd-portfolio__bar { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--spacing-lg); flex-wrap: wrap; margin-bottom: var(--spacing-xl); }
+.nvd-portfolio__bar {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: var(--spacing-lg);
+	flex-wrap: wrap;
+	margin-bottom: var(--spacing-xl);
+}
 .nvd-portfolio__bar .nvd-section-heading { margin-bottom: 0; }
 .nvd-portfolio__nav { display: flex; gap: var(--spacing-sm); }
 .nvd-portfolio__arrow {
-	display: inline-flex; align-items: center; justify-content: center;
-	width: 2.5rem; height: 2.5rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	flex: 0 0 auto;
 	border-radius: var(--radius-pill);
 	border: var(--border-width) solid var(--color-border);
 	background-color: var(--color-background);
@@ -16,40 +27,41 @@
 .nvd-portfolio__arrow[disabled] { opacity: 0.4; cursor: not-allowed; }
 .nvd-portfolio__arrow svg { width: 1.125rem; height: 1.125rem; }
 
-/* Carousel: no-JS fallback = horizontally scrollable row. */
-.nvd-carousel { overflow: hidden; }
+/* Native scrolling is the interaction in every mode. JS only drives the
+   buttons; touch, keyboard and scroll snap remain browser-native. */
+.nvd-carousel {
+	position: relative;
+	width: calc(100% + (var(--container-gutter) * 2));
+	margin-inline: calc(var(--container-gutter) * -1);
+	padding-inline: var(--container-gutter);
+}
 .nvd-carousel__track {
 	display: flex;
 	gap: var(--spacing-lg);
 	overflow-x: auto;
-	scroll-snap-type: x mandatory;
+	overflow-y: hidden;
+	scroll-snap-type: x proximity;
+	scroll-padding-inline: var(--container-gutter);
 	-webkit-overflow-scrolling: touch;
-	padding-bottom: var(--spacing-md);
+	/* Room for focus rings and shadows inside the scroll container. */
+	padding: 6px 6px 14px;
+	margin: -6px -6px -14px;
 	scrollbar-width: thin;
 }
-/* Enhanced (JS) mode uses transform; hide native scrollbar. */
-.nvd-carousel--enhanced .nvd-carousel__track { overflow: hidden; scroll-snap-type: none; padding-bottom: 0; }
-.nvd-carousel--enhanced .nvd-carousel__track { transition: transform 0.35s ease; }
-
 .nvd-carousel__slide {
 	flex: 0 0 auto;
-	scroll-snap-align: start;
-	/* Five visible on desktop. */
 	width: calc((100% - (var(--spacing-lg) * 4)) / 5);
 	min-width: 0;
+	scroll-snap-align: start;
+	scroll-snap-stop: normal;
 }
 .nvd-carousel__track:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
 
-/* Portfolio card */
+/* Portfolio card inherits the shared card base; only layout is customized. */
 .nvd-portfolio-card {
-	display: flex; flex-direction: column;
-	background-color: var(--color-background);
-	border: var(--border-width) solid var(--color-border);
-	border-radius: var(--radius-md);
+	padding: 0;
 	overflow: hidden;
 	color: var(--color-text);
-	height: 100%;
-	transition: border-color 0.15s ease;
 }
 a.nvd-portfolio-card:hover { border-color: var(--color-primary); color: var(--color-text); }
 .nvd-portfolio-card__media { aspect-ratio: 16 / 10; background-color: var(--color-surface-2); overflow: hidden; }
@@ -65,6 +77,13 @@ a.nvd-portfolio-card:hover { border-color: var(--color-primary); color: var(--co
 }
 .nvd-portfolio-card__title { font-size: var(--font-size-md); margin: 0; }
 .nvd-portfolio-card__text { font-size: var(--font-size-sm); color: var(--color-text-muted); margin: 0; }
-.nvd-portfolio-card__metric { display: flex; align-items: baseline; gap: var(--spacing-xs); margin: auto 0 0; padding-top: var(--spacing-sm); border-top: 1px solid var(--color-border); }
+.nvd-portfolio-card__metric {
+	display: flex;
+	align-items: baseline;
+	gap: var(--spacing-xs);
+	margin: auto 0 0;
+	padding-top: var(--spacing-sm);
+	border-top: 1px solid var(--color-border);
+}
 .nvd-portfolio-card__metric-value { font-weight: var(--font-weight-bold); color: var(--color-primary); font-size: var(--font-size-md); }
 .nvd-portfolio-card__metric-label { font-size: var(--font-size-xs); color: var(--color-text-muted); }

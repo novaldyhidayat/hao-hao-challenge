@@ -42,7 +42,7 @@
 	min-width: 0;
 	transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
 }
-.nvd-pricing-card:hover { border-color: var(--color-border-strong); transform: translateY(-2px); }
+.nvd-pricing-card:hover { border-color: var(--color-border-strong); }
 .nvd-pricing-card--featured {
 	border-color: var(--color-border-strong);
 	box-shadow: var(--shadow-green);
@@ -90,10 +90,10 @@
 		var(--color-surface-2);
 	border: var(--border-width) solid var(--color-border);
 	border-radius: var(--radius-md);
-	min-height: 210px;
-	padding: var(--spacing-md);
+	aspect-ratio: 16 / 9;
+	padding: clamp(12px, 2vw, 20px);
 	overflow: hidden;
 }
 .nvd-pricing-card__media img { width: 100%; height: auto; object-fit: contain; }
-.nvd-illus { width: 100%; height: auto; max-height: 220px; display: block; }
+.nvd-illus { width: 100%; max-width: 320px; height: auto; display: block; }
 .nvd-illus__grid { opacity: 0.8; }
