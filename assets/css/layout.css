@@ -1,0 +1,41 @@
+/** Layout primitives. */
+.nvd-container {
+	width: 100%;
+	max-width: var(--container-width);
+	margin-inline: auto;
+	padding-inline: var(--section-padding-x);
+}
+
+.nvd-section {
+	padding-block: var(--section-padding-y);
+	border-top: var(--border-width) solid var(--color-border);
+	background-color: var(--color-background);
+}
+.nvd-section:first-child { border-top: 0; }
+
+.nvd-section-heading { margin-bottom: var(--spacing-xl); max-width: 70ch; }
+.nvd-section-heading--center { text-align: center; margin-inline: auto; }
+.nvd-section-heading--left { text-align: left; }
+.nvd-section-heading__title { margin-bottom: var(--spacing-sm); }
+.nvd-section-heading__sub { color: var(--color-text-muted); font-size: var(--font-size-md); max-width: 60ch; }
+.nvd-section-heading--center .nvd-section-heading__sub { margin-inline: auto; }
+
+/* Grids. Six-column / five-column / three-column preserved on desktop. */
+.nvd-grid { display: grid; gap: var(--spacing-lg); }
+.nvd-grid--6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.nvd-grid--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.nvd-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* Panel */
+.nvd-panel {
+	background-color: var(--color-surface);
+	border: var(--border-width) solid var(--color-border);
+	border-radius: var(--radius-lg);
+	padding: var(--spacing-xl);
+}
+
+/* Simple pages */
+.nvd-page { padding-block: var(--spacing-3xl); }
+.nvd-page__title { margin-bottom: var(--spacing-lg); }
+.nvd-prose { max-width: 70ch; color: var(--color-text-muted); }
+.nvd-prose h2, .nvd-prose h3 { color: var(--color-text); }

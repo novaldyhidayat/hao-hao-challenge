@@ -1,0 +1,38 @@
+/** Quote form + reusable fields. */
+.nvd-quote-form { display: flex; flex-direction: column; gap: var(--spacing-lg); }
+.nvd-quote-form__header { margin-bottom: var(--spacing-xs); }
+.nvd-quote-form__heading { font-size: var(--font-size-xl); margin-bottom: var(--spacing-xs); }
+.nvd-quote-form__desc { color: var(--color-text-muted); font-size: var(--font-size-sm); margin: 0; }
+.nvd-quote-form__fields { display: grid; gap: var(--spacing-md); }
+.nvd-quote-form__submit { width: 100%; }
+.nvd-quote-form__privacy { display: flex; align-items: flex-start; gap: var(--spacing-sm); color: var(--color-text-muted); font-size: var(--font-size-xs); margin: 0; }
+.nvd-quote-form__privacy .nvd-check { color: var(--color-primary); }
+
+.nvd-form__field { display: flex; flex-direction: column; gap: var(--spacing-xs); }
+.nvd-form__label { font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-text); }
+.nvd-form__required { color: var(--color-primary); }
+.nvd-form__input {
+	width: 100%;
+	background-color: var(--color-input-bg);
+	border: var(--border-width) solid var(--color-border);
+	border-radius: var(--radius-sm);
+	color: var(--color-text);
+	padding: var(--spacing-sm) var(--spacing-md);
+	font-family: var(--font-family);
+	font-size: var(--font-size-md);
+	line-height: var(--line-height-normal);
+	min-height: 44px;
+}
+.nvd-form__input::placeholder { color: var(--color-text-muted); opacity: 0.7; }
+.nvd-form__input:focus { border-color: var(--color-primary); outline: none; box-shadow: var(--glow-soft); }
+.nvd-form__input[aria-invalid="true"] { border-color: #E5484D; }
+.nvd-form__textarea { resize: vertical; min-height: 96px; }
+.nvd-form__select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--color-text-muted) 50%), linear-gradient(135deg, var(--color-text-muted) 50%, transparent 50%); background-position: calc(100% - 18px) center, calc(100% - 13px) center; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; padding-right: var(--spacing-2xl); }
+.nvd-form__hint { font-size: var(--font-size-xs); color: var(--color-text-muted); margin: 0; }
+
+.nvd-form__notice { padding: var(--spacing-sm) var(--spacing-md); border-radius: var(--radius-sm); font-size: var(--font-size-sm); margin: 0; }
+.nvd-form__notice--success { background-color: rgba(91, 201, 82, 0.12); border: 1px solid var(--color-border); color: var(--color-primary); }
+.nvd-form__notice--error { background-color: rgba(229, 72, 77, 0.12); border: 1px solid #E5484D; color: #F8B4B6; }
+
+/* Honeypot */
+.nvd-form__hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; opacity: 0; }

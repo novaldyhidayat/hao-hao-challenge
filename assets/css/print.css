@@ -1,0 +1,5 @@
+@media print {
+	body { background: #fff; color: #000; }
+	.nvd-header, .nvd-footer__social, .nvd-portfolio__nav, .nvd-nav-toggle { display: none !important; }
+	.nvd-section { border: 0; padding: 12pt 0; }
+}

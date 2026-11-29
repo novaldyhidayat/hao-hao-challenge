@@ -1,0 +1,68 @@
+<?php
+/**
+ * SECTION 6 — Pricing. Supporting text + small CTA panel + two horizontal cards.
+ * @package NovaldyCustom
+ * @var array $args
+ */
+
+declare(strict_types=1);
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+$post_id = (int) ( $args['post_id'] ?? 0 );
+$d       = $post_id > 0 ? nvd_meta_array( $post_id, 'nvd_pricing' ) : array();
+
+$heading   = nvd_row_string( $d, 'heading' );
+$supporting = nvd_row_string( $d, 'supporting' );
+$packages  = isset( $d['packages'] ) && is_array( $d['packages'] ) ? $d['packages'] : array();
+
+$cta_title = nvd_row_string( $d, 'cta_title' );
+$cta_text  = nvd_row_string( $d, 'cta_text' );
+$cta_btn   = nvd_row_string( $d, 'cta_button_label' );
+$cta_url   = nvd_row_string( $d, 'cta_button_url', '#' );
+?>
+<section class="nvd-section nvd-section--pricing" aria-labelledby="nvd-pricing-heading">
+	<div class="nvd-container">
+
+		<div class="nvd-pricing__top">
+			<div class="nvd-pricing__intro">
+				<?php nvd_component( 'section-heading', array( 'id' => 'nvd-pricing-heading', 'heading' => $heading, 'subheading' => $supporting, 'align' => 'left' ) ); ?>
+			</div>
+
+			<?php if ( '' !== $cta_title || '' !== $cta_text || '' !== $cta_btn ) : ?>
+				<aside class="nvd-pricing__cta-panel">
+					<?php if ( '' !== $cta_title ) : ?><h3 class="nvd-pricing__cta-title"><?php echo esc_html( $cta_title ); ?></h3><?php endif; ?>
+					<?php if ( '' !== $cta_text ) : ?><p class="nvd-pricing__cta-text"><?php echo esc_html( $cta_text ); ?></p><?php endif; ?>
+					<?php if ( '' !== $cta_btn ) : ?><?php nvd_component( 'button', array( 'label' => $cta_btn, 'url' => $cta_url, 'variant' => 'secondary', 'size' => 'sm' ) ); ?><?php endif; ?>
+				</aside>
+			<?php endif; ?>
+		</div>
+
+		<?php if ( ! empty( $packages ) ) : ?>
+			<div class="nvd-pricing__cards">
+				<?php $i = 0; foreach ( $packages as $pkg ) :
+					if ( ! is_array( $pkg ) ) { continue; }
+					$i++;
+					$features = array();
+					if ( isset( $pkg['features'] ) && is_array( $pkg['features'] ) ) {
+						$features = $pkg['features'];
+					}
+					nvd_component( 'pricing-card', array(
+						'name'       => nvd_row_string( $pkg, 'name' ),
+						'price'      => nvd_row_string( $pkg, 'price' ),
+						'billing'    => nvd_row_string( $pkg, 'billing' ),
+						'note'       => nvd_row_string( $pkg, 'note' ),
+						'image_id'   => absint( $pkg['image'] ?? 0 ),
+						'features'   => $features,
+						'cta_label'  => nvd_row_string( $pkg, 'cta_label' ),
+						'cta_url'    => nvd_row_string( $pkg, 'cta_url', '#' ),
+						'featured'   => 2 === $i,
+					) );
+				endforeach; ?>
+			</div>
+		<?php endif; ?>
+
+	</div>
+</section>

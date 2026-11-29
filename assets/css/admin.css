@@ -1,0 +1,14 @@
+/** Admin meta-box styling. */
+.nvd-meta-box { margin-top: 8px; }
+.nvd-field { margin: 0 0 12px; }
+.nvd-field > label { display:block; font-weight:600; margin-bottom:4px; }
+.nvd-field .description { display:block; margin-top:4px; color:#646970; }
+.nvd-field textarea.widefat { width:100%; }
+.nvd-repeater { border:1px solid #dcdcde; border-radius:4px; padding:12px; margin:0 0 16px; background:#fff; }
+.nvd-repeater > legend { font-weight:600; padding:0 6px; }
+.nvd-repeater__row { border:1px solid #e2e4e7; border-radius:4px; padding:10px; margin:0 0 10px; background:#f6f7f7; }
+.nvd-repeater__row .nvd-field { margin-bottom:8px; }
+.nvd-repeater--nested { background:#fff; margin-top:8px; }
+.nvd-repeater__remove { color:#b32d2e; margin-top:4px; }
+.nvd-image-field { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.nvd-image-preview img { max-width:80px; height:auto; border:1px solid #dcdcde; }

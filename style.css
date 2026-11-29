@@ -1,0 +1,18 @@
+/*
+Theme Name: Novaldy Custom
+Theme URI: https://example.com
+Author: Novaldy
+Author URI: https://example.com
+Description: Pixel-accurate, fully CMS-editable custom classic theme. Black + neon-green technology aesthetic. No page builders. All homepage content is editable from Dashboard > Pages > Homepage.
+Version: 1.0.0
+Requires at least: 6.0
+Tested up to: 7.1
+Requires PHP: 8.0
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: novaldy-custom
+Tags: custom-theme, one-column, full-width-template, custom-menu, custom-logo, editor-style, block-styles
+
+NOTE: Theme styles are enqueued from assets/css via functions.php. This file
+contains only the required WordPress header. Design tokens live in assets/css/tokens.css.
+*/

@@ -1,0 +1,576 @@
+<?php
+/**
+ * Homepage content architecture.
+ *
+ * All page-specific content is stored as structured post meta on the
+ * Homepage and edited via meta-boxes on Dashboard > Pages > Homepage.
+ * Repeatable collections are real repeaters (add/remove), not serialized
+ * blobs. Nothing page-specific lives in PHP templates.
+ *
+ * @package NovaldyCustom
+ */
+
+declare(strict_types=1);
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+const NVD_META_NONCE = 'nvd_meta_boxes';
+const NVD_META_INPUT = 'nvd_meta';
+
+/**
+ * Section schemas. Single source of truth for fields, rendering, sanitizing.
+ *
+ * @return array<string,array<string,mixed>>
+ */
+function nvd_section_schemas(): array {
+	$icon_field = array( 'name' => 'icon', 'label' => __( 'Icon', 'novaldy-custom' ), 'type' => 'select', 'choices' => nvd_icon_choices(), 'default' => 'sparkles' );
+
+	return array(
+
+		// ---- SECTION 1: Header / navigation --------------------------------
+		'nvd_header' => array(
+			'title'  => __( 'Section 1 — Header / Navigation', 'novaldy-custom' ),
+			'fields' => array(
+				array( 'name' => 'cta_label', 'label' => __( 'Primary CTA button label', 'novaldy-custom' ), 'type' => 'text' ),
+				array( 'name' => 'cta_url', 'label' => __( 'Primary CTA button URL', 'novaldy-custom' ), 'type' => 'url' ),
+				array( 'name' => 'contact_label', 'label' => __( 'WhatsApp / contact icon label', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Contact' ),
+				array( 'name' => 'contact_url', 'label' => __( 'WhatsApp / contact icon URL', 'novaldy-custom' ), 'type' => 'url' ),
+			),
+		),
+
+		// ---- SECTION 2: Hero + free quote form -----------------------------
+		'nvd_hero' => array(
+			'title'  => __( 'Section 2 — Hero + Free Quote', 'novaldy-custom' ),
+			'fields' => array(
+				array( 'name' => 'eyebrow', 'label' => __( 'Eyebrow', 'novaldy-custom' ), 'type' => 'text' ),
+				array( 'name' => 'headline', 'label' => __( 'Headline (wrap green words in <mark>&hellip;</mark>)', 'novaldy-custom' ), 'type' => 'headline', 'default' => 'WE BUILD, SHIP AND GROW YOUR DIGITAL BUSINESS' ),
+				array( 'name' => 'description', 'label' => __( 'Intro description', 'novaldy-custom' ), 'type' => 'textarea' ),
+				array( 'name' => 'benefits', 'label' => __( 'Benefit statements (3)', 'novaldy-custom' ), 'type' => 'repeater', 'item_fields' => array(
+					array( 'name' => 'text', 'label' => __( 'Text', 'novaldy-custom' ), 'type' => 'text' ),
+				) ),
+				array( 'name' => 'primary_cta_label', 'label' => __( 'Primary CTA label', 'novaldy-custom' ), 'type' => 'text' ),
+				array( 'name' => 'primary_cta_url', 'label' => __( 'Primary CTA URL', 'novaldy-custom' ), 'type' => 'url' ),
+				array( 'name' => 'secondary_cta_label', 'label' => __( 'Secondary CTA label', 'novaldy-custom' ), 'type' => 'text' ),
+				array( 'name' => 'secondary_cta_url', 'label' => __( 'Secondary CTA URL', 'novaldy-custom' ), 'type' => 'url' ),
+				// Quote form (fully editable labels/options).
+				array( 'name' => 'form_heading', 'label' => __( 'Form heading', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Get Your Free Quote' ),
+				array( 'name' => 'form_description', 'label' => __( 'Form supporting description', 'novaldy-custom' ), 'type' => 'textarea' ),
+				array( 'name' => 'form_name_label', 'label' => __( 'Name field label', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Name' ),
+				array( 'name' => 'form_name_placeholder', 'label' => __( 'Name placeholder', 'novaldy-custom' ), 'type' => 'text' ),
+				array( 'name' => 'form_email_label', 'label' => __( 'Email field label', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Email' ),
+				array( 'name' => 'form_email_placeholder', 'label' => __( 'Email placeholder', 'novaldy-custom' ), 'type' => 'text' ),
+				array( 'name' => 'form_project_label', 'label' => __( 'Project type label', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Project type' ),
+				array( 'name' => 'form_project_options', 'label' => __( 'Project type options', 'novaldy-custom' ), 'type' => 'repeater', 'item_fields' => array(
+					array( 'name' => 'label', 'label' => __( 'Option label', 'novaldy-custom' ), 'type' => 'text' ),
+					array( 'name' => 'value', 'label' => __( 'Option value', 'novaldy-custom' ), 'type' => 'text' ),
+				) ),
+				array( 'name' => 'form_message_label', 'label' => __( 'Message field label', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Message' ),
+				array( 'name' => 'form_message_placeholder', 'label' => __( 'Message placeholder', 'novaldy-custom' ), 'type' => 'text' ),
+				array( 'name' => 'form_submit_label', 'label' => __( 'Submit button label', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Get My Free Quote' ),
+				array( 'name' => 'form_privacy', 'label' => __( 'Privacy / security note', 'novaldy-custom' ), 'type' => 'textarea' ),
+			),
+		),
+
+		// ---- SECTION 3: End-to-end builds ---------------------------------
+		'nvd_services' => array(
+			'title'  => __( 'Section 3 — End-to-end builds (6 cards)', 'novaldy-custom' ),
+			'fields' => array(
+				array( 'name' => 'heading', 'label' => __( 'Heading', 'novaldy-custom' ), 'type' => 'headline', 'default' => 'End-to-end builds, not just design files' ),
+				array( 'name' => 'subheading', 'label' => __( 'Supporting text', 'novaldy-custom' ), 'type' => 'textarea' ),
+				array( 'name' => 'items', 'label' => __( 'Service cards (6)', 'novaldy-custom' ), 'type' => 'repeater', 'item_fields' => array(
+					array( 'name' => 'title', 'label' => __( 'Title', 'novaldy-custom' ), 'type' => 'text' ),
+					array( 'name' => 'description', 'label' => __( 'Description', 'novaldy-custom' ), 'type' => 'textarea' ),
+					$icon_field,
+				) ),
+			),
+		),
+
+		// ---- SECTION 4: From first message to live site -------------------
+		'nvd_process' => array(
+			'title'  => __( 'Section 4 — From first message to live site (5 cards)', 'novaldy-custom' ),
+			'fields' => array(
+				array( 'name' => 'heading', 'label' => __( 'Heading', 'novaldy-custom' ), 'type' => 'headline', 'default' => 'From first message to live site!' ),
+				array( 'name' => 'subheading', 'label' => __( 'Supporting text', 'novaldy-custom' ), 'type' => 'textarea' ),
+				array( 'name' => 'items', 'label' => __( 'Process cards (5)', 'novaldy-custom' ), 'type' => 'repeater', 'item_fields' => array(
+					array( 'name' => 'title', 'label' => __( 'Title', 'novaldy-custom' ), 'type' => 'text' ),
+					array( 'name' => 'description', 'label' => __( 'Explanation', 'novaldy-custom' ), 'type' => 'textarea' ),
+					$icon_field,
+				) ),
+			),
+		),
+
+		// ---- SECTION 5: Business advantages -------------------------------
+		'nvd_advantages' => array(
+			'title'  => __( 'Section 5 — Business advantages (6 items)', 'novaldy-custom' ),
+			'fields' => array(
+				array( 'name' => 'heading', 'label' => __( 'Heading', 'novaldy-custom' ), 'type' => 'headline', 'default' => 'Built for businesses that need results, not just a website' ),
+				array( 'name' => 'subheading', 'label' => __( 'Supporting text', 'novaldy-custom' ), 'type' => 'textarea' ),
+				array( 'name' => 'items', 'label' => __( 'Advantage items (6)', 'novaldy-custom' ), 'type' => 'repeater', 'item_fields' => array(
+					array( 'name' => 'title', 'label' => __( 'Title', 'novaldy-custom' ), 'type' => 'text' ),
+					array( 'name' => 'description', 'label' => __( 'Supporting text', 'novaldy-custom' ), 'type' => 'textarea' ),
+					$icon_field,
+				) ),
+			),
+		),
+
+		// ---- SECTION 6: Pricing -------------------------------------------
+		'nvd_pricing' => array(
+			'title'  => __( 'Section 6 — Pricing', 'novaldy-custom' ),
+			'fields' => array(
+				array( 'name' => 'heading', 'label' => __( 'Heading', 'novaldy-custom' ), 'type' => 'headline', 'default' => 'Pick a package, or tell us what you need' ),
+				array( 'name' => 'supporting', 'label' => __( 'Supporting text', 'novaldy-custom' ), 'type' => 'textarea' ),
+				// Small supplementary CTA panel.
+				array( 'name' => 'cta_title', 'label' => __( 'CTA panel title', 'novaldy-custom' ), 'type' => 'text' ),
+				array( 'name' => 'cta_text', 'label' => __( 'CTA panel text', 'novaldy-custom' ), 'type' => 'textarea' ),
+				array( 'name' => 'cta_button_label', 'label' => __( 'CTA panel button label', 'novaldy-custom' ), 'type' => 'text' ),
+				array( 'name' => 'cta_button_url', 'label' => __( 'CTA panel button URL', 'novaldy-custom' ), 'type' => 'url' ),
+				// Two large horizontal pricing cards.
+				array( 'name' => 'packages', 'label' => __( 'Pricing packages (2)', 'novaldy-custom' ), 'type' => 'repeater', 'item_fields' => array(
+					array( 'name' => 'name', 'label' => __( 'Package name', 'novaldy-custom' ), 'type' => 'text' ),
+					array( 'name' => 'price', 'label' => __( 'Price', 'novaldy-custom' ), 'type' => 'text' ),
+					array( 'name' => 'billing', 'label' => __( 'Billing description', 'novaldy-custom' ), 'type' => 'text' ),
+					array( 'name' => 'note', 'label' => __( 'Note / tag', 'novaldy-custom' ), 'type' => 'text' ),
+					array( 'name' => 'image', 'label' => __( 'Decorative product/technology illustration', 'novaldy-custom' ), 'type' => 'image' ),
+					array( 'name' => 'features', 'label' => __( 'Feature checklist', 'novaldy-custom' ), 'type' => 'repeater', 'item_fields' => array(
+						array( 'name' => 'text', 'label' => __( 'Feature', 'novaldy-custom' ), 'type' => 'text' ),
+					) ),
+					array( 'name' => 'cta_label', 'label' => __( 'CTA button label', 'novaldy-custom' ), 'type' => 'text' ),
+					array( 'name' => 'cta_url', 'label' => __( 'CTA button URL', 'novaldy-custom' ), 'type' => 'url' ),
+				) ),
+			),
+		),
+
+		// ---- SECTION 7: Portfolio / project showcase ----------------------
+		'nvd_portfolio' => array(
+			'title'  => __( 'Section 7 — Portfolio / project showcase', 'novaldy-custom' ),
+			'fields' => array(
+				array( 'name' => 'heading', 'label' => __( 'Heading', 'novaldy-custom' ), 'type' => 'headline' ),
+				array( 'name' => 'subheading', 'label' => __( 'Supporting text', 'novaldy-custom' ), 'type' => 'textarea' ),
+				array( 'name' => 'prev_label', 'label' => __( 'Previous arrow label', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Previous projects' ),
+				array( 'name' => 'next_label', 'label' => __( 'Next arrow label', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Next projects' ),
+				array( 'name' => 'items', 'label' => __( 'Project cards', 'novaldy-custom' ), 'type' => 'repeater', 'item_fields' => array(
+					array( 'name' => 'image', 'label' => __( 'Project thumbnail (Media Library)', 'novaldy-custom' ), 'type' => 'image' ),
+					array( 'name' => 'title', 'label' => __( 'Project title', 'novaldy-custom' ), 'type' => 'text' ),
+					array( 'name' => 'description', 'label' => __( 'Short description', 'novaldy-custom' ), 'type' => 'textarea' ),
+					array( 'name' => 'metric_label', 'label' => __( 'Result label', 'novaldy-custom' ), 'type' => 'text' ),
+					array( 'name' => 'metric_value', 'label' => __( 'Result value', 'novaldy-custom' ), 'type' => 'text' ),
+					array( 'name' => 'url', 'label' => __( 'Project URL', 'novaldy-custom' ), 'type' => 'url' ),
+				) ),
+			),
+		),
+
+		// ---- SECTION 8: Data and payment security -------------------------
+		'nvd_security' => array(
+			'title'  => __( 'Section 8 — Data & payment security (6 cards)', 'novaldy-custom' ),
+			'fields' => array(
+				array( 'name' => 'heading', 'label' => __( 'Heading', 'novaldy-custom' ), 'type' => 'headline', 'default' => 'Your data and payments are handled properly' ),
+				array( 'name' => 'subheading', 'label' => __( 'Supporting text', 'novaldy-custom' ), 'type' => 'textarea' ),
+				array( 'name' => 'items', 'label' => __( 'Security cards (6)', 'novaldy-custom' ), 'type' => 'repeater', 'item_fields' => array(
+					array( 'name' => 'title', 'label' => __( 'Title', 'novaldy-custom' ), 'type' => 'text' ),
+					array( 'name' => 'description', 'label' => __( 'Supporting description', 'novaldy-custom' ), 'type' => 'textarea' ),
+					$icon_field,
+				) ),
+			),
+		),
+
+		// ---- SECTION 9: Performance statistics ----------------------------
+		'nvd_statistics' => array(
+			'title'  => __( 'Section 9 — Performance statistics', 'novaldy-custom' ),
+			'fields' => array(
+				array( 'name' => 'heading', 'label' => __( 'Heading', 'novaldy-custom' ), 'type' => 'headline', 'default' => "Sites we've built consistently rank, convert, and hold up under real traffic" ),
+				array( 'name' => 'description', 'label' => __( 'Supporting description', 'novaldy-custom' ), 'type' => 'textarea' ),
+				array( 'name' => 'trust', 'label' => __( 'Small trust indicators', 'novaldy-custom' ), 'type' => 'repeater', 'item_fields' => array(
+					array( 'name' => 'text', 'label' => __( 'Indicator', 'novaldy-custom' ), 'type' => 'text' ),
+				) ),
+				array( 'name' => 'stats', 'label' => __( 'Statistic panels (4, 2x2)', 'novaldy-custom' ), 'type' => 'repeater', 'item_fields' => array(
+					array( 'name' => 'value', 'label' => __( 'Statistic value', 'novaldy-custom' ), 'type' => 'text' ),
+					array( 'name' => 'label', 'label' => __( 'Label', 'novaldy-custom' ), 'type' => 'text' ),
+					$icon_field,
+				) ),
+			),
+		),
+
+		// ---- SECTION 10: Footer (content from Homepage) -------------------
+		'nvd_footer' => array(
+			'title'  => __( 'Section 10 — Footer', 'novaldy-custom' ),
+			'fields' => array(
+				array( 'name' => 'description', 'label' => __( 'Company description', 'novaldy-custom' ), 'type' => 'textarea' ),
+				array( 'name' => 'quick_links_heading', 'label' => __( 'Quick Links heading', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Quick Links' ),
+				array( 'name' => 'useful_links_heading', 'label' => __( 'Useful Links heading', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Useful Links' ),
+				array( 'name' => 'contact_heading', 'label' => __( 'Contact heading', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Contact' ),
+				array( 'name' => 'contact', 'label' => __( 'Contact information', 'novaldy-custom' ), 'type' => 'repeater', 'item_fields' => array(
+					array( 'name' => 'type', 'label' => __( 'Type', 'novaldy-custom' ), 'type' => 'select', 'choices' => array(
+						'phone'   => __( 'Phone', 'novaldy-custom' ),
+						'mail'    => __( 'Email', 'novaldy-custom' ),
+						'map-pin' => __( 'Address', 'novaldy-custom' ),
+						'clock'   => __( 'Hours', 'novaldy-custom' ),
+					), 'default' => 'mail' ),
+					array( 'name' => 'value', 'label' => __( 'Value', 'novaldy-custom' ), 'type' => 'text' ),
+					array( 'name' => 'url', 'label' => __( 'Link URL (optional)', 'novaldy-custom' ), 'type' => 'url' ),
+				) ),
+				array( 'name' => 'social', 'label' => __( 'Social media links', 'novaldy-custom' ), 'type' => 'repeater', 'item_fields' => array(
+					array( 'name' => 'label', 'label' => __( 'Label', 'novaldy-custom' ), 'type' => 'text' ),
+					array( 'name' => 'url', 'label' => __( 'URL', 'novaldy-custom' ), 'type' => 'url' ),
+					array( 'name' => 'icon', 'label' => __( 'Icon', 'novaldy-custom' ), 'type' => 'select', 'choices' => array(
+						'facebook'  => 'Facebook', 'twitter' => 'Twitter / X', 'x' => 'X', 'instagram' => 'Instagram',
+						'linkedin'  => 'LinkedIn', 'youtube' => 'YouTube', 'whatsapp' => 'WhatsApp', 'message' => 'Message',
+					), 'default' => 'x' ),
+				) ),
+				array( 'name' => 'quick_links', 'label' => __( 'Quick Links (if no menu assigned)', 'novaldy-custom' ), 'type' => 'repeater', 'item_fields' => array(
+					array( 'name' => 'label', 'label' => __( 'Label', 'novaldy-custom' ), 'type' => 'text' ),
+					array( 'name' => 'url', 'label' => __( 'URL', 'novaldy-custom' ), 'type' => 'url' ),
+				) ),
+				array( 'name' => 'useful_links', 'label' => __( 'Useful Links (if no menu assigned)', 'novaldy-custom' ), 'type' => 'repeater', 'item_fields' => array(
+					array( 'name' => 'label', 'label' => __( 'Label', 'novaldy-custom' ), 'type' => 'text' ),
+					array( 'name' => 'url', 'label' => __( 'URL', 'novaldy-custom' ), 'type' => 'url' ),
+				) ),
+				array( 'name' => 'copyright', 'label' => __( 'Copyright text', 'novaldy-custom' ), 'type' => 'text' ),
+				array( 'name' => 'legal_links', 'label' => __( 'Legal links', 'novaldy-custom' ), 'type' => 'repeater', 'item_fields' => array(
+					array( 'name' => 'label', 'label' => __( 'Label', 'novaldy-custom' ), 'type' => 'text' ),
+					array( 'name' => 'url', 'label' => __( 'URL', 'novaldy-custom' ), 'type' => 'url' ),
+				) ),
+			),
+		),
+	);
+}
+
+/**
+ * Icon choices for selects, sourced from the icon library.
+ *
+ * @return array<string,string>
+ */
+function nvd_icon_choices(): array {
+	$keys = array_keys( nvd_icon_paths() );
+	$out  = array();
+	foreach ( $keys as $key ) {
+		$out[ $key ] = ucwords( str_replace( '-', ' ', $key ) );
+	}
+	return $out;
+}
+
+/**
+ * Register meta-boxes. Content is for Pages; shown on all pages but
+ * homepage rendering reads from the front page. Footer is read site-wide.
+ */
+function nvd_register_meta_boxes(): void {
+	foreach ( nvd_section_schemas() as $id => $schema ) {
+		add_meta_box(
+			$id,
+			$schema['title'],
+			'nvd_render_meta_box',
+			'page',
+			'normal',
+			'default',
+			array( 'schema' => $schema, 'section' => $id )
+		);
+	}
+}
+add_action( 'add_meta_boxes', 'nvd_register_meta_boxes' );
+
+/**
+ * Render a meta-box.
+ *
+ * @param WP_Post $post Post being edited.
+ * @param array   $args Box args including our schema.
+ */
+function nvd_render_meta_box( WP_Post $post, array $args ): void {
+	$schema  = $args['args']['schema'] ?? array();
+	$section = $args['args']['section'] ?? '';
+	$values  = nvd_meta_array( $post->ID, $section );
+
+	wp_nonce_field( NVD_META_NONCE, NVD_META_NONCE );
+
+	echo '<div class="nvd-meta-box" data-section="' . esc_attr( $section ) . '">';
+	nvd_render_fields( $schema['fields'] ?? array(), $values, NVD_META_INPUT . '[' . $section . ']' );
+	echo '</div>';
+}
+
+/**
+ * Render a list of fields.
+ *
+ * @param array  $fields Field schemas.
+ * @param array  $values Current values.
+ * @param string $prefix Input name prefix.
+ * @param int    $index  Repeater row index (-1 for top-level).
+ */
+function nvd_render_fields( array $fields, array $values, string $prefix, int $index = -1, bool $nested = false ): void {
+	foreach ( $fields as $field ) {
+		nvd_render_field( $field, $values, $prefix, $index, $nested );
+	}
+}
+
+/**
+ * Render one field.
+ */
+function nvd_render_field( array $field, array $values, string $prefix, int $index, bool $nested = false ): void {
+	$name    = $field['name'];
+	$label   = $field['label'] ?? $name;
+	$type    = $field['type'] ?? 'text';
+	$default = $field['default'] ?? '';
+	$id      = sanitize_html_class( str_replace( array( '[', ']' ), array( '_', '' ), $prefix . '_' . $name . '_' . $index ) );
+
+	if ( 'repeater' === $type ) {
+		nvd_render_repeater( $field, $values, $prefix, $index, $nested );
+		return;
+	}
+
+	$value = $values[ $name ] ?? $default;
+	if ( is_array( $value ) ) {
+		$value = '';
+	}
+	$input_name = $prefix . '[' . $name . ']';
+
+	echo '<p class="nvd-field nvd-field--' . esc_attr( $type ) . '">';
+	echo '<label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>';
+
+	switch ( $type ) {
+		case 'textarea':
+			echo '<textarea id="' . esc_attr( $id ) . '" name="' . esc_attr( $input_name ) . '" rows="3" class="widefat">' . esc_textarea( (string) $value ) . '</textarea>';
+			break;
+
+		case 'headline':
+			echo '<input type="text" id="' . esc_attr( $id ) . '" name="' . esc_attr( $input_name ) . '" value="' . esc_attr( (string) $value ) . '" class="widefat" />';
+			echo '<span class="description">' . esc_html__( 'Wrap green-highlighted words in <mark>…</mark>.', 'novaldy-custom' ) . '</span>';
+			break;
+
+		case 'url':
+			echo '<input type="url" id="' . esc_attr( $id ) . '" name="' . esc_attr( $input_name ) . '" value="' . esc_attr( (string) $value ) . '" class="widefat" />';
+			break;
+
+		case 'number':
+			echo '<input type="number" id="' . esc_attr( $id ) . '" name="' . esc_attr( $input_name ) . '" value="' . esc_attr( (string) $value ) . '" />';
+			break;
+
+		case 'select':
+			echo '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $input_name ) . '">';
+			foreach ( ( $field['choices'] ?? array() ) as $choice_value => $choice_label ) {
+				printf(
+					'<option value="%s"%s>%s</option>',
+					esc_attr( (string) $choice_value ),
+					selected( (string) $value, (string) $choice_value, false ),
+					esc_html( (string) $choice_label )
+				);
+			}
+			echo '</select>';
+			break;
+
+		case 'checkbox':
+			printf(
+				'<input type="checkbox" id="%s" name="%s" value="1"%s />',
+				esc_attr( $id ),
+				esc_attr( $input_name ),
+				checked( (string) $value, '1', false )
+			);
+			break;
+
+		case 'image':
+			$img_id = absint( $value );
+			echo '<span class="nvd-image-field">';
+			echo '<input type="hidden" class="nvd-image-id" name="' . esc_attr( $input_name ) . '" value="' . esc_attr( (string) $img_id ) . '" />';
+			echo '<span class="nvd-image-preview">';
+			if ( $img_id > 0 ) {
+				echo wp_get_attachment_image( $img_id, 'nvd-thumb' );
+			}
+			echo '</span>';
+			echo '<button type="button" class="button nvd-image-select">' . esc_html__( 'Select image', 'novaldy-custom' ) . '</button> ';
+			echo '<button type="button" class="button nvd-image-remove">' . esc_html__( 'Remove', 'novaldy-custom' ) . '</button>';
+			echo '</span>';
+			break;
+
+		case 'text':
+		default:
+			echo '<input type="text" id="' . esc_attr( $id ) . '" name="' . esc_attr( $input_name ) . '" value="' . esc_attr( (string) $value ) . '" class="widefat" />';
+			break;
+	}
+
+	echo '</p>';
+}
+
+/**
+ * Render a repeatable field group.
+ */
+function nvd_render_repeater( array $field, array $values, string $prefix, int $index, bool $nested = false ): void {
+	$name       = $field['name'];
+	$label      = $field['label'] ?? $name;
+	$item_fields = $field['item_fields'] ?? array();
+	$rows       = isset( $values[ $name ] ) && is_array( $values[ $name ] ) ? $values[ $name ] : array();
+	$input_name = $prefix . '[' . $name . ']';
+
+	// Nested repeater (e.g. pricing features) uses a scoped template per parent row.
+	$is_nested = $nested;
+
+	echo '<fieldset class="nvd-repeater nvd-repeater--' . ( $is_nested ? 'nested' : 'root' ) . '">';
+	echo '<legend>' . esc_html( $label ) . '</legend>';
+	echo '<div class="nvd-repeater__rows" data-name="' . esc_attr( $input_name ) . '">';
+
+	foreach ( $rows as $i => $row ) {
+		$row = is_array( $row ) ? $row : array();
+		nvd_render_repeater_row( $item_fields, $row, $input_name, (int) $i );
+	}
+
+	echo '</div>';
+	echo '<button type="button" class="button nvd-repeater__add">' . esc_html__( 'Add item', 'novaldy-custom' ) . '</button>';
+
+	// Hidden template for JS cloning.
+	echo '<script type="text/template" class="nvd-repeater__template">';
+	$token = $is_nested ? '__NESTED_INDEX__' : '__INDEX__';
+	nvd_render_repeater_row( $item_fields, array(), $input_name, $token );
+	echo '</script>';
+
+	echo '</fieldset>';
+}
+
+/**
+ * Render a single repeater row.
+ */
+function nvd_render_repeater_row( array $item_fields, array $row, string $input_name, $i ): void {
+	$prefix = $input_name . '[' . $i . ']';
+	echo '<div class="nvd-repeater__row">';
+	nvd_render_fields( $item_fields, $row, $prefix, is_numeric( $i ) ? (int) $i : -1, true );
+	echo '<button type="button" class="button-link nvd-repeater__remove">' . esc_html__( 'Remove', 'novaldy-custom' ) . '</button>';
+	echo '</div>';
+}
+
+/**
+ * Persist meta on save. Verify nonce + capability + sanitize.
+ */
+function nvd_save_meta_boxes( int $post_id ): void {
+	if ( ! isset( $_POST[ NVD_META_NONCE ] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST[ NVD_META_NONCE ] ) ), NVD_META_NONCE ) ) {
+		return;
+	}
+	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+		return;
+	}
+	if ( wp_is_post_revision( $post_id ) ) {
+		return;
+	}
+	if ( ! current_user_can( 'edit_post', $post_id ) ) {
+		return;
+	}
+
+	$raw = isset( $_POST[ NVD_META_INPUT ] ) && is_array( $_POST[ NVD_META_INPUT ] )
+		? wp_unslash( $_POST[ NVD_META_INPUT ] )
+		: array();
+
+	$schemas = nvd_section_schemas();
+
+	foreach ( $schemas as $section => $schema ) {
+		$input   = isset( $raw[ $section ] ) && is_array( $raw[ $section ] ) ? $raw[ $section ] : array();
+		$clean   = nvd_sanitize_fields( $schema['fields'] ?? array(), $input );
+		update_post_meta( $post_id, $section, $clean );
+	}
+}
+add_action( 'save_post_page', 'nvd_save_meta_boxes' );
+
+/**
+ * Recursively sanitize submitted values against schema.
+ *
+ * @param array $fields Field schemas.
+ * @param array $input  Raw submitted values.
+ * @return array<string,mixed>
+ */
+function nvd_sanitize_fields( array $fields, array $input ): array {
+	$out = array();
+
+	foreach ( $fields as $field ) {
+		$name = $field['name'];
+		$type = $field['type'] ?? 'text';
+		$raw  = $input[ $name ] ?? null;
+
+		if ( 'repeater' === $type ) {
+			$rows     = is_array( $raw ) ? $raw : array();
+			$item_fields = $field['item_fields'] ?? array();
+			$clean_rows = array();
+
+			foreach ( $rows as $row ) {
+				if ( ! is_array( $row ) ) {
+					continue;
+				}
+				$clean_row = nvd_sanitize_fields( $item_fields, $row );
+				// Drop completely empty rows.
+				$non_empty = array_filter( $clean_row, static function ( $v, $k ) {
+					if ( is_array( $v ) ) {
+						return ! empty( $v );
+					}
+					// An unset image (0) does not count as meaningful content.
+					if ( 'image' === $k ) {
+						return absint( $v ) > 0;
+					}
+					return '' !== (string) $v && null !== $v;
+				}, ARRAY_FILTER_USE_BOTH );
+				if ( ! empty( $non_empty ) ) {
+					$clean_rows[] = $clean_row;
+				}
+			}
+			$out[ $name ] = $clean_rows;
+			continue;
+		}
+
+		$out[ $name ] = nvd_sanitize_scalar( $type, $raw, $field );
+	}
+
+	return $out;
+}
+
+/**
+ * Sanitize a scalar field value.
+ */
+function nvd_sanitize_scalar( string $type, $raw, array $field ) {
+	switch ( $type ) {
+		case 'url':
+			return esc_url_raw( is_string( $raw ) ? trim( $raw ) : '' );
+
+		case 'number':
+			return nvd_sanitize_int( $raw );
+
+		case 'image':
+			return absint( $raw );
+
+		case 'checkbox':
+			return '1' === (string) $raw ? '1' : '';
+
+		case 'select':
+			$value   = is_string( $raw ) ? $raw : '';
+			$choices = $field['choices'] ?? array();
+			return array_key_exists( $value, $choices ) ? $value : ( $field['default'] ?? '' );
+
+		case 'headline':
+			$value = is_string( $raw ) ? $raw : '';
+			return nvd_kses_headline( $value );
+
+		case 'textarea':
+			$value = is_string( $raw ) ? $raw : '';
+			return sanitize_textarea_field( $value );
+
+		case 'text':
+		default:
+			$value = is_string( $raw ) ? $raw : '';
+			return sanitize_text_field( $value );
+	}
+}
+
+/**
+ * Admin assets for repeater + media picker.
+ */
+function nvd_admin_assets( string $hook ): void {
+	if ( 'post.php' !== $hook && 'post-new.php' !== $hook ) {
+		return;
+	}
+	wp_enqueue_media();
+	wp_enqueue_script(
+		'nvd-meta-boxes',
+		NVD_THEME_URI . '/assets/js/meta-boxes.js',
+		array(),
+		nvd_asset_version( '/assets/js/meta-boxes.js' ),
+		true
+	);
+	wp_enqueue_style(
+		'nvd-meta-boxes',
+		NVD_THEME_URI . '/assets/css/admin.css',
+		array(),
+		nvd_asset_version( '/assets/css/admin.css' )
+	);
+}
+add_action( 'admin_enqueue_scripts', 'nvd_admin_assets' );

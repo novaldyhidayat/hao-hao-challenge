@@ -1,0 +1,8 @@
+/** Section-specific composition. */
+.nvd-section--services { background-color: var(--color-background); }
+.nvd-section--process { background-color: var(--color-surface); }
+.nvd-section--advantages .nvd-advantages__panel { margin-top: var(--spacing-xl); }
+.nvd-advantages__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.nvd-benefit-card { border-color: var(--color-border); }
+.nvd-section--security { background-color: var(--color-surface); }
+.nvd-security-card { border-color: var(--color-border); }

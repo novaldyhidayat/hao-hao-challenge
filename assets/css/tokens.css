@@ -1,0 +1,94 @@
+/**
+ * Centralized design tokens. No arbitrary values scattered elsewhere.
+ * Reference palette (approximate; verify against original screenshot).
+ */
+:root {
+	/* Colors */
+	--color-background: #000000;
+	--color-surface: #0C1512;
+	--color-deep: #1D3427;
+	--color-muted: #4D9344;
+	--color-primary: #5BC952;
+	--color-soft: #8EBB8E;
+	--color-border: #183B31;
+	--color-text: #FFFFFF;
+	--color-cyan: #59AFC0;
+
+	/* Derived */
+	--color-text-muted: #9FB3A6;
+	--color-on-primary: #04140A;
+	--color-primary-hover: #6FE065;
+	--color-surface-2: #0E1814;
+	--color-input-bg: #08110E;
+	--color-border-strong: #2A5A48;
+	--color-focus: var(--color-primary);
+
+	/* Glow (subtle, only where reference shows it) */
+	--glow-primary: 0 0 0 1px rgba(91, 201, 82, 0.35), 0 0 18px rgba(91, 201, 82, 0.18);
+	--glow-soft: 0 0 14px rgba(91, 201, 82, 0.12);
+
+	/* Typography */
+	--font-family: 'Oxanium', 'Segoe UI', system-ui, -apple-system, sans-serif;
+	--font-weight-regular: 400;
+	--font-weight-medium: 500;
+	--font-weight-semibold: 600;
+	--font-weight-bold: 700;
+	--font-weight-extra: 800;
+
+	--font-size-base: 16px;
+	--font-size-xs: 0.75rem;
+	--font-size-sm: 0.875rem;
+	--font-size-md: 1rem;
+	--font-size-lg: 1.125rem;
+	--font-size-xl: 1.375rem;
+	--font-size-2xl: 1.75rem;
+	--font-size-3xl: 2.25rem;
+	--font-size-4xl: 3rem;
+	--font-size-5xl: 3.75rem;
+
+	--line-height-tight: 1.1;
+	--line-height-snug: 1.25;
+	--line-height-normal: 1.5;
+	--line-height-relaxed: 1.65;
+	--letter-spacing-tight: -0.01em;
+	--letter-spacing-wide: 0.04em;
+	--letter-spacing-caps: 0.12em;
+
+	/* Spacing scale */
+	--spacing-2xs: 4px;
+	--spacing-xs: 8px;
+	--spacing-sm: 12px;
+	--spacing-md: 16px;
+	--spacing-lg: 24px;
+	--spacing-xl: 32px;
+	--spacing-2xl: 48px;
+	--spacing-3xl: 64px;
+	--spacing-4xl: 96px;
+
+	/* Section rhythm */
+	--section-padding-y: clamp(48px, 6vw, 88px);
+	--section-padding-x: clamp(16px, 4vw, 32px);
+
+	/* Layout */
+	--container-width: 1440px;
+	--container-narrow: 1200px;
+	--header-height: 64px;
+
+	/* Borders & radius */
+	--border-width: 1px;
+	--border-color: var(--color-border);
+	--radius-sm: 6px;
+	--radius-md: 10px;
+	--radius-lg: 16px;
+	--radius-pill: 999px;
+
+	/* Shadows */
+	--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+	--shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+	--shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
+
+	/* Breakpoints (documented; used in media queries) */
+	--bp-tablet: 768px;
+	--bp-laptop: 1024px;
+	--bp-desktop: 1440px;
+}

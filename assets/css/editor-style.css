@@ -1,0 +1,3 @@
+/** Block editor parity. */
+.editor-styles-wrapper { font-family: 'Oxanium', system-ui, sans-serif; background:#000; color:#fff; }
+.editor-styles-wrapper mark { background: transparent; color:#5BC952; }

@@ -1,0 +1,76 @@
+/** SECTION 6 — Pricing. */
+.nvd-section--pricing { background-color: var(--color-background); }
+
+.nvd-pricing__top {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: var(--spacing-xl);
+	flex-wrap: wrap;
+	margin-bottom: var(--spacing-2xl);
+}
+.nvd-pricing__intro { flex: 1 1 480px; min-width: 0; }
+.nvd-pricing__cta-panel {
+	flex: 0 1 280px;
+	background-color: var(--color-surface);
+	border: var(--border-width) solid var(--color-border);
+	border-radius: var(--radius-md);
+	padding: var(--spacing-lg);
+	display: flex;
+	flex-direction: column;
+	gap: var(--spacing-md);
+}
+.nvd-pricing__cta-title { font-size: var(--font-size-lg); margin: 0; }
+.nvd-pricing__cta-text { color: var(--color-text-muted); font-size: var(--font-size-sm); margin: 0; }
+
+/* Two large horizontal cards. */
+.nvd-pricing__cards { display: grid; gap: var(--spacing-xl); }
+.nvd-pricing-card {
+	display: grid;
+	grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+	gap: var(--spacing-2xl);
+	align-items: stretch;
+	background-color: var(--color-surface);
+	border: var(--border-width) solid var(--color-border);
+	border-radius: var(--radius-lg);
+	padding: var(--spacing-2xl);
+	min-width: 0;
+	transition: border-color 0.15s ease;
+}
+.nvd-pricing-card:hover { border-color: var(--color-border-strong); }
+.nvd-pricing-card--featured { border-color: var(--color-primary); box-shadow: var(--glow-soft); }
+
+.nvd-pricing-card__main { display: flex; flex-direction: column; gap: var(--spacing-md); min-width: 0; }
+.nvd-pricing-card__note {
+	align-self: flex-start;
+	font-size: var(--font-size-xs);
+	text-transform: uppercase;
+	letter-spacing: var(--letter-spacing-wide);
+	color: var(--color-primary);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-pill);
+	padding: var(--spacing-2xs) var(--spacing-sm);
+}
+.nvd-pricing-card__name { font-size: var(--font-size-2xl); margin: 0; }
+.nvd-pricing-card__price { display: flex; align-items: baseline; gap: var(--spacing-md); flex-wrap: wrap; margin: 0; }
+.nvd-pricing-card__amount { font-size: var(--font-size-4xl); font-weight: var(--font-weight-extra); color: var(--color-text); line-height: 1; }
+.nvd-pricing-card__billing { color: var(--color-text-muted); font-size: var(--font-size-sm); }
+
+.nvd-pricing-card__features { display: grid; gap: var(--spacing-sm); margin: var(--spacing-xs) 0; }
+.nvd-pricing-card__feature { display: flex; align-items: flex-start; gap: var(--spacing-sm); color: var(--color-text); font-size: var(--font-size-sm); }
+.nvd-pricing-card__check { color: var(--color-primary); flex: 0 0 auto; margin-top: 0.15em; width: 1em; height: 1em; }
+.nvd-pricing-card__check svg { width: 1em; height: 1em; }
+.nvd-pricing-card__cta { align-self: flex-start; margin-top: auto; }
+
+/* Decorative media column */
+.nvd-pricing-card__media {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background-color: var(--color-surface-2);
+	border: var(--border-width) solid var(--color-border);
+	border-radius: var(--radius-md);
+	min-height: 220px;
+	padding: var(--spacing-lg);
+}
+.nvd-pricing-card__media img { width: 100%; height: auto; object-fit: contain; }

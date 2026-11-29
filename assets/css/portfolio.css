@@ -1,0 +1,63 @@
+/** SECTION 7 — Portfolio carousel. */
+.nvd-section--portfolio { background-color: var(--color-surface); }
+
+.nvd-portfolio__bar { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--spacing-lg); flex-wrap: wrap; margin-bottom: var(--spacing-xl); }
+.nvd-portfolio__bar .nvd-section-heading { margin-bottom: 0; }
+.nvd-portfolio__nav { display: flex; gap: var(--spacing-sm); }
+.nvd-portfolio__arrow {
+	display: inline-flex; align-items: center; justify-content: center;
+	width: 2.5rem; height: 2.5rem;
+	border-radius: var(--radius-pill);
+	border: var(--border-width) solid var(--color-border);
+	background-color: var(--color-background);
+	color: var(--color-primary);
+}
+.nvd-portfolio__arrow:hover { border-color: var(--color-primary); }
+.nvd-portfolio__arrow[disabled] { opacity: 0.4; cursor: not-allowed; }
+.nvd-portfolio__arrow svg { width: 1.125rem; height: 1.125rem; }
+
+/* Carousel: no-JS fallback = horizontally scrollable row. */
+.nvd-carousel { overflow: hidden; }
+.nvd-carousel__track {
+	display: flex;
+	gap: var(--spacing-lg);
+	overflow-x: auto;
+	scroll-snap-type: x mandatory;
+	-webkit-overflow-scrolling: touch;
+	padding-bottom: var(--spacing-md);
+	scrollbar-width: thin;
+}
+/* Enhanced (JS) mode uses transform; hide native scrollbar. */
+.nvd-carousel--enhanced .nvd-carousel__track { overflow: hidden; scroll-snap-type: none; padding-bottom: 0; }
+.nvd-carousel--enhanced .nvd-carousel__track { transition: transform 0.35s ease; }
+
+.nvd-carousel__slide {
+	flex: 0 0 auto;
+	scroll-snap-align: start;
+	/* Five visible on desktop. */
+	width: calc((100% - (var(--spacing-lg) * 4)) / 5);
+	min-width: 0;
+}
+.nvd-carousel__track:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
+
+/* Portfolio card */
+.nvd-portfolio-card {
+	display: flex; flex-direction: column;
+	background-color: var(--color-background);
+	border: var(--border-width) solid var(--color-border);
+	border-radius: var(--radius-md);
+	overflow: hidden;
+	color: var(--color-text);
+	height: 100%;
+	transition: border-color 0.15s ease;
+}
+a.nvd-portfolio-card:hover { border-color: var(--color-primary); color: var(--color-text); }
+.nvd-portfolio-card__media { aspect-ratio: 16 / 10; background-color: var(--color-surface-2); overflow: hidden; }
+.nvd-portfolio-card__media img { width: 100%; height: 100%; object-fit: cover; }
+.nvd-portfolio-card__media-empty { display: block; width: 100%; height: 100%; background: linear-gradient(135deg, var(--color-surface-2), var(--color-surface)); }
+.nvd-portfolio-card__body { padding: var(--spacing-md); display: flex; flex-direction: column; gap: var(--spacing-xs); flex: 1; }
+.nvd-portfolio-card__title { font-size: var(--font-size-md); margin: 0; }
+.nvd-portfolio-card__text { font-size: var(--font-size-sm); color: var(--color-text-muted); margin: 0; }
+.nvd-portfolio-card__metric { display: flex; align-items: baseline; gap: var(--spacing-xs); margin: auto 0 0; padding-top: var(--spacing-sm); border-top: 1px solid var(--color-border); }
+.nvd-portfolio-card__metric-value { font-weight: var(--font-weight-bold); color: var(--color-primary); font-size: var(--font-size-md); }
+.nvd-portfolio-card__metric-label { font-size: var(--font-size-xs); color: var(--color-text-muted); }

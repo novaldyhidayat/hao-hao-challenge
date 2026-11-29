@@ -1,0 +1,38 @@
+/** SECTION 2 — Hero two-column. */
+.nvd-hero { border-top: 0; padding-top: var(--spacing-3xl); }
+.nvd-hero__inner {
+	display: grid;
+	grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+	gap: var(--spacing-3xl);
+	align-items: start;
+}
+
+.nvd-hero__copy { min-width: 0; }
+.nvd-hero__eyebrow { color: var(--color-primary); }
+.nvd-hero__headline {
+	font-size: var(--font-size-5xl);
+	font-weight: var(--font-weight-extra);
+	line-height: var(--line-height-tight);
+	letter-spacing: var(--letter-spacing-tight);
+	text-transform: uppercase;
+	margin-bottom: var(--spacing-lg);
+	color: var(--color-text);
+}
+.nvd-hero__headline mark { color: var(--color-primary); }
+.nvd-hero__description { color: var(--color-text-muted); font-size: var(--font-size-lg); max-width: 48ch; margin-bottom: var(--spacing-lg); }
+
+.nvd-hero__benefits { display: grid; gap: var(--spacing-sm); margin-bottom: var(--spacing-xl); }
+.nvd-hero__benefit { display: flex; align-items: flex-start; gap: var(--spacing-sm); color: var(--color-text); font-size: var(--font-size-md); }
+.nvd-hero__benefit .nvd-check { margin-top: 0.15em; }
+
+.nvd-hero__actions { display: flex; flex-wrap: wrap; gap: var(--spacing-md); }
+
+/* Form panel */
+.nvd-hero__form-panel {
+	background-color: var(--color-surface);
+	border: var(--border-width) solid var(--color-border);
+	border-radius: var(--radius-lg);
+	padding: var(--spacing-xl);
+	box-shadow: var(--shadow-md);
+	min-width: 0;
+}
