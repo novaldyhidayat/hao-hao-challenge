@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 $nvd_home   = nvd_homepage_id();
 $nvd_header = $nvd_home > 0 ? nvd_meta_array( $nvd_home, 'nvd_header' ) : array();
 $nvd_cta_label   = nvd_row_string( $nvd_header, 'cta_label' );
-$nvd_cta_url     = nvd_row_string( $nvd_header, 'cta_url', '#nvd-quote-form' );
+$nvd_cta_url     = nvd_row_string( $nvd_header, 'cta_url', '#quote-form' );
 $nvd_contact_label = nvd_row_string( $nvd_header, 'contact_label', __( 'Contact', 'novaldy-custom' ) );
 $nvd_contact_url   = nvd_row_string( $nvd_header, 'contact_url' );
 ?>

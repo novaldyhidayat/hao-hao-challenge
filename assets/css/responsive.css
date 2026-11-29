@@ -53,6 +53,8 @@ body.nvd-nav-open { overflow: hidden; }
 	.nvd-pricing__cards { grid-template-columns: minmax(0, 1fr); }
 	.nvd-pricing-card__media { aspect-ratio: 18 / 7; }
 	.nvd-footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.nvd-contact__inner { grid-template-columns: minmax(0, 1fr); gap: var(--spacing-xl); }
+	.nvd-contact__panel { max-width: 520px; }
 
 	.nvd-advantages__panel .nvd-benefit-card { padding: var(--spacing-lg); }
 }
@@ -104,6 +106,10 @@ body.nvd-nav-open { overflow: hidden; }
 
 	.nvd-stat { align-items: flex-start; }
 	.nvd-stat__value { font-size: var(--font-size-3xl); }
+
+	.nvd-section--contact { min-height: auto; }
+	.nvd-contact__inner { gap: var(--spacing-lg); }
+	.nvd-contact__panel { padding: var(--spacing-lg); max-width: none; }
 
 	.nvd-footer__grid { grid-template-columns: minmax(0, 1fr); gap: var(--spacing-xl); }
 	.nvd-footer__bottom { flex-direction: column; align-items: flex-start; gap: var(--spacing-md); }

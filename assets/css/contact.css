@@ -1,0 +1,88 @@
+/**
+ * Standalone contact destination. Minimal and editorial: the Hero form remains
+ * the only form on the Homepage; this section gives #contact its own meaning.
+ */
+.nvd-section--contact {
+	display: flex;
+	align-items: center;
+	min-height: clamp(440px, 62vh, 640px);
+	background-color: var(--color-bg-elevated);
+	border-top: var(--border-width) solid var(--color-border);
+}
+
+.nvd-contact__inner {
+	display: grid;
+	grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+	gap: var(--spacing-2xl);
+	align-items: center;
+}
+
+.nvd-contact__copy { max-width: 680px; }
+
+.nvd-contact__availability {
+	display: flex;
+	flex-direction: column;
+	gap: var(--spacing-2xs);
+	margin-top: var(--spacing-lg);
+	padding-left: var(--spacing-md);
+	border-left: 2px solid var(--color-primary);
+}
+
+.nvd-contact__availability-label {
+	color: var(--color-text-muted);
+	font-size: var(--font-size-xs);
+	letter-spacing: var(--letter-spacing-caps);
+	text-transform: uppercase;
+}
+
+.nvd-contact__availability-value {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--spacing-xs);
+	font-size: var(--font-size-md);
+}
+
+.nvd-contact__panel {
+	display: flex;
+	flex-direction: column;
+	gap: var(--spacing-lg);
+	padding: var(--spacing-xl);
+	background-color: var(--color-surface-soft);
+	border: var(--border-width) solid var(--color-border);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow-green);
+}
+
+.nvd-contact__details {
+	display: flex;
+	flex-direction: column;
+	gap: var(--spacing-sm);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.nvd-contact__detail {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--spacing-sm);
+	font-size: var(--font-size-sm);
+	line-height: var(--line-height-normal);
+}
+
+.nvd-contact__detail-icon {
+	display: inline-flex;
+	flex: 0 0 auto;
+	color: var(--color-primary);
+	margin-top: 2px;
+}
+
+.nvd-contact__detail a {
+	color: var(--color-text);
+	text-decoration-color: var(--color-border-strong);
+	text-underline-offset: 3px;
+}
+
+.nvd-contact__detail a:hover { color: var(--color-primary-bright); }
+
+.nvd-contact__cta { width: 100%; }

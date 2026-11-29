@@ -1,15 +1,16 @@
 /**
- * Dependency-free browser layout harness using Firefox WebDriver BiDi.
+ * Dependency-free browser verification harness using Firefox WebDriver BiDi.
  *
  * Start Firefox first:
- *   /Applications/Firefox\ Developer\ Edition.app/Contents/MacOS/firefox \
- *     --headless --new-instance --remote-debugging-port=9223 --no-remote about:blank
+ *   "/Applications/Firefox Developer Edition.app/Contents/MacOS/firefox" \
+ *     --headless --new-instance --profile /tmp/nvd-ff-corrective \
+ *     --remote-debugging-port=9223 --no-remote about:blank
  *
- * Then run:
+ * Then run (from the theme root):
  *   node tests/browser-layout.mjs
  *
- * Writes screenshots + a machine-readable report to docs/screenshots/.
- * Optional: NVD_URL (default http://trial.local/), NVD_WS (default BiDi URL).
+ * Writes fresh screenshots + a machine-readable report to docs/screenshots/.
+ * Optional: NVD_URL, NVD_WS.
  */
 
 import fs from 'node:fs';
@@ -17,10 +18,25 @@ import path from 'node:path';
 
 const URL_TO_TEST = process.env.NVD_URL || 'http://trial.local/';
 const WS_URL = process.env.NVD_WS || 'ws://127.0.0.1:9223/session';
-const OUT_DIR = path.resolve('docs/screenshots');
-const WIDTHS = [1440, 1280, 1024, 768, 390, 360];
+const OUT_DIR = path.resolve(process.env.NVD_OUT_DIR || 'docs/screenshots');
+
+const VIEWPORTS = [
+  { width: 1440, height: 900 },
+  { width: 1280, height: 800 },
+  { width: 1024, height: 768 },
+  { width: 768, height: 1024 },
+  { width: 430, height: 932 },
+  { width: 390, height: 844 },
+  { width: 360, height: 800 },
+];
+const FULL_SHOT_WIDTHS = [1440, 1024, 768, 390, 360];
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
+for (const file of fs.readdirSync(OUT_DIR)) {
+  if (/^(contact-direct-|home-active-|home-|focus-|layout-report|corrective-report)/.test(file)) {
+    fs.rmSync(path.join(OUT_DIR, file), { recursive: true, force: true });
+  }
+}
 
 const ws = new WebSocket(WS_URL);
 let nextId = 1;
@@ -57,13 +73,12 @@ function sleep(ms) {
 
 function unwrap(value) {
   if (!value || typeof value !== 'object') return value;
+  if (value.type === 'null') return null;
   if (value.type === 'object' && Array.isArray(value.value)) {
     return Object.fromEntries(value.value.map(([key, val]) => [key, unwrap(val)]));
   }
-  if (value.type === 'array' && Array.isArray(value.value)) {
-    return value.value.map(unwrap);
-  }
-  if (Object.hasOwn(value, 'value')) return value.value;
+  if (value.type === 'array' && Array.isArray(value.value)) return value.value.map(unwrap);
+  if (Object.hasOwn(value, 'value')) return unwrap(value.value);
   return value;
 }
 
@@ -78,107 +93,433 @@ async function evaluate(expression) {
   return unwrap(result.result);
 }
 
-const MEASURE = `(() => {
+async function capture(filename) {
+  const shot = await send('browsingContext.captureScreenshot', {
+    context,
+    format: { type: 'png' },
+  });
+  const file = path.join(OUT_DIR, filename);
+  fs.writeFileSync(file, Buffer.from(shot.data, 'base64'));
+  return path.relative(process.cwd(), file);
+}
+
+const AUDIT = `(() => {
+  const cs = (el) => getComputedStyle(el);
+  const rect = (el) => {
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height),
+      top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right) };
+  };
   const de = document.documentElement;
   const vw = de.clientWidth;
+  const header = document.querySelector('.nvd-header');
+  const headerInner = document.querySelector('.nvd-header__inner');
+  const heroInner = document.querySelector('.nvd-hero__inner');
+  const logo = document.querySelector('.nvd-header__brand .nvd-logo');
+  const footerLogo = document.querySelector('.nvd-footer__logo .nvd-logo');
+  const nav = document.getElementById('nvd-header-nav');
+  const toggle = document.querySelector('.nvd-nav-toggle');
+  const actions = document.querySelector('.nvd-header__actions');
+
   const overflowing = Array.from(document.querySelectorAll('body *')).filter((el) => {
     if (el.closest('.nvd-atmosphere, .nvd-carousel, .nvd-form__hp')) return false;
-    const cs = getComputedStyle(el);
-    if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position === 'fixed') return false;
+    const c = cs(el);
+    if (c.display === 'none' || c.visibility === 'hidden' || c.position === 'fixed' || c.position === 'absolute') return false;
     const r = el.getBoundingClientRect();
     return r.width > 0 && (r.right > vw + 1 || r.left < -1);
-  }).slice(0, 12).map((el) => {
-    const r = el.getBoundingClientRect();
-    return { tag: el.tagName, cls: String(el.className || '').slice(0, 90), left: Math.round(r.left), right: Math.round(r.right) };
+  }).slice(0, 12).map((el) => ({ tag: el.tagName, cls: String(el.className || '').slice(0, 70), ...rect(el) }));
+
+  const sectionEls = Array.from(document.querySelectorAll('.nvd-homepage > .nvd-section'));
+  const sections = sectionEls.map((s) => {
+    const r = rect(s);
+    const escaping = Array.from(s.querySelectorAll('*')).filter((el) => {
+      if (el.closest('.nvd-atmosphere, .nvd-carousel, .nvd-form__hp')) return false;
+      const c = cs(el);
+      if (c.display === 'none' || c.visibility === 'hidden' || c.position === 'absolute' || c.position === 'fixed') return false;
+      const er = el.getBoundingClientRect();
+      return er.bottom > r.bottom + 2 || er.right > r.right + 2 || er.left < r.left - 2;
+    }).slice(0, 8).map((el) => ({ tag: el.tagName, cls: String(el.className || '').slice(0, 60), ...rect(el) }));
+    return { id: s.id || null, cls: String(s.className), ...r, cssHeight: cs(s).height,
+      cssMinHeight: cs(s).minHeight, cssMaxHeight: cs(s).maxHeight,
+      snapAlign: cs(s).scrollSnapAlign, escaping,
+      heading: (s.querySelector('h1,h2') || {}).textContent?.replace(/\\s+/g, ' ').trim().slice(0, 70) || null };
+  });
+  const overlaps = [];
+  for (let i = 0; i < sections.length - 1; i++) {
+    if (sections[i].bottom > sections[i + 1].top + 1) overlaps.push([sections[i].id, sections[i + 1].id]);
+  }
+
+  function minFont(els) {
+    let min = 1e6;
+    els.forEach((el) => {
+      Array.from(el.querySelectorAll('*')).forEach((node) => {
+        if (node.children.length || !node.textContent.trim()) return;
+        if (node.closest('.nvd-form__hp')) return;
+        min = Math.min(min, parseFloat(cs(node).fontSize) || 16);
+      });
+    });
+    return Number.isFinite(min) ? min : null;
+  }
+  const cardGroups = {
+    services: '.nvd-section--services .nvd-feature-card',
+    process: '.nvd-section--process .nvd-feature-card',
+    benefits: '.nvd-advantages__panel .nvd-benefit-card',
+    pricing: '.nvd-pricing-card',
+    portfolio: '.nvd-portfolio-card',
+    security: '.nvd-section--security .nvd-feature-card',
+    stats: '.nvd-stat',
+  };
+  const cards = Object.fromEntries(Object.entries(cardGroups).map(([key, selector]) => {
+    const els = Array.from(document.querySelectorAll(selector));
+    return [key, { count: els.length, hasBaseClass: els.every((el) => el.classList.contains('nvd-card')),
+      rects: els.map(rect), minFontPx: minFont(els),
+      border: els[0] ? cs(els[0]).borderTopWidth + ' ' + cs(els[0]).borderTopColor : null,
+      radius: els[0] ? cs(els[0]).borderTopLeftRadius : null,
+      padding: els[0] ? cs(els[0]).paddingTop : null }];
+  }));
+
+  const priceCards = Array.from(document.querySelectorAll('.nvd-pricing-card')).map((card) => {
+    const name = card.querySelector('.nvd-pricing-card__name');
+    const media = card.querySelector('.nvd-pricing-card__media');
+    return { card: rect(card), name: rect(name), media: rect(media),
+      mediaHeight: media ? Math.round(media.getBoundingClientRect().height) : null,
+      mediaCssMinHeight: media ? cs(media).minHeight : null };
   });
 
-  const rect = (el) => {
-    const r = el.getBoundingClientRect();
-    return { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) };
-  };
-  const cards = Array.from(document.querySelectorAll('.nvd-pricing-card')).map(rect);
-  const slides = Array.from(document.querySelectorAll('.nvd-carousel__slide')).map(rect);
-  const headline = document.querySelector('.nvd-hero__headline');
-  const mark = headline && headline.querySelector('mark');
-  const cyan = headline && headline.querySelector('.nvd-accent-cyan');
-  const form = document.getElementById('nvd-quote-form');
   const track = document.querySelector('[data-nvd-track]');
+  const slides = Array.from(document.querySelectorAll('.nvd-carousel__slide'));
+  const carousel = {
+    trackOverflowX: track ? cs(track).overflowX : null,
+    trackSnap: track ? cs(track).scrollSnapType : null,
+    slideSnap: slides[0] ? cs(slides[0]).scrollSnapAlign : null,
+    slideStop: slides[0] ? cs(slides[0]).scrollSnapStop : null,
+    touchAction: track ? cs(track).touchAction : null,
+    transform: track ? cs(track).transform : null,
+    slideWidths: slides.map((s) => Math.round(s.getBoundingClientRect().width)),
+    trackTabIndex: track ? track.getAttribute('tabindex') : null,
+  };
+
+  const atmosphereText = Array.from(document.querySelectorAll('.nvd-atmosphere *'))
+    .filter((el) => el.children.length === 0 && el.textContent.trim())
+    .map((el) => el.textContent.trim());
+  const pseudoText = [];
+  document.querySelectorAll('body *').forEach((el) => {
+    for (const p of ['::before', '::after']) {
+      const content = cs(el, p).content || '';
+      if (content && content !== 'none' && content !== 'normal' && /[A-Za-z0-9]/.test(content)) {
+        pseudoText.push(String(el.className || el.tagName) + p + ':' + content);
+      }
+    }
+  });
+  const svgText = Array.from(document.querySelectorAll('svg text')).map((el) => el.textContent.trim());
+  const visibleText = document.body.innerText || '';
+  const placeholderTerms = ['draft','placeholder','lorem','ipsum','todo','tbd','confirm','coming soon',
+    'sample text','example only','dummy','test content','temporary','unfinished','replace me','add text',
+    'suggested text','illustrative'];
+  const placeholders = placeholderTerms.filter((term) => new RegExp('\\\\b' + term.replace(/ /g, '\\\\s+') + '\\\\b', 'i').test(visibleText));
+
+  const navLinks = Array.from(document.querySelectorAll('#nvd-header-nav a')).map((a) => ({
+    text: a.textContent.trim(), href: a.getAttribute('href'),
+    targetExists: a.getAttribute('href')?.startsWith('#')
+      ? Boolean(document.getElementById(a.getAttribute('href').slice(1))) : null,
+    ariaCurrent: a.getAttribute('aria-current'),
+    activeClass: a.classList.contains('is-active'),
+  }));
+  const ids = Array.from(document.querySelectorAll('[id]')).map((el) => el.id);
+  const duplicateIds = ids.filter((id, i) => ids.indexOf(id) !== i);
+
+  const requiredIds = ['home','services','process','why-us','pricing','work','contact'];
+  const idCounts = Object.fromEntries(requiredIds.map((id) => [id, document.querySelectorAll('[id="' + id + '"]').length]));
+  idCounts['quote-form'] = document.querySelectorAll('[id="quote-form"]').length;
+  const semanticIdsUnique = Object.values(idCounts).every((n) => n === 1);
+  const contactInsideHome = Boolean(document.querySelector('#home #contact'));
+  const quoteFormInsideHome = Boolean(document.querySelector('#home #quote-form'));
+  const topSections = Array.from(document.querySelectorAll('.nvd-homepage > .page-section[id]'));
+  const hashHrefs = navLinks.map((a) => a.href).filter((h) => h && h.startsWith('#'));
+  const hashTargetsUnique = hashHrefs.every((h) => document.querySelectorAll('[id="' + h.slice(1) + '"]').length === 1);
+  const observedIds = Array.from(document.querySelectorAll('[data-nvd-observed]')).map((el) => el.id);
+  const navTargetIds = navLinks.map((a) => {
+    if (!a.href) return null;
+    if (a.href.startsWith('#')) return a.href.slice(1);
+    return a.href === location.origin + '/' || a.href === '/' ? 'home' : null;
+  }).filter(Boolean);
+  const observedMatchesNav = observedIds.length === navTargetIds.length
+    && observedIds.every((id, i) => id === navTargetIds[i]);
+
+  function logoInfo(el) {
+    if (!el) return null;
+    return { href: el.getAttribute('href'), label: el.getAttribute('aria-label'),
+      hasImg: Boolean(el.querySelector('img')), markTag: el.querySelector('svg')?.tagName || null,
+      markAriaHidden: el.querySelector('svg')?.getAttribute('aria-hidden') || null,
+      markFocusable: el.querySelector('svg')?.getAttribute('focusable') || null,
+      wordmark: el.querySelector('.nvd-logo__wordmark')?.textContent.trim() || null,
+      variants: Array.from(el.classList).filter((c) => c.startsWith('nvd-logo--')) };
+  }
+
+  const formControls = Array.from(document.querySelectorAll('.nvd-quote-form input:not([type=hidden]), .nvd-quote-form select, .nvd-quote-form textarea'))
+    .filter((el) => !el.closest('.nvd-form__hp'))
+    .map((el) => ({ id: el.id, w: Math.round(el.getBoundingClientRect().width), fontPx: parseFloat(cs(el).fontSize) }));
+
+  const decor = Array.from(document.querySelectorAll('.nvd-atmosphere, .nvd-atmosphere *')).slice(0, 4)
+    .map((el) => ({ cls: String(el.className), pointerEvents: cs(el).pointerEvents, position: cs(el).position }));
 
   return {
-    url: location.href,
-    title: document.title,
-    readyState: document.readyState,
-    clientWidth: vw,
-    innerWidth: window.innerWidth,
-    scrollWidth: de.scrollWidth,
-    bodyScrollWidth: document.body.scrollWidth,
-    overflowingElements: overflowing,
-    pricingCards: cards,
-    pricingSideBySide: cards.length === 2 && Math.abs(cards[0].y - cards[1].y) < 2 && Math.abs(cards[0].width - cards[1].width) < 2,
-    carouselSlides: slides,
-    heroText: headline ? headline.textContent.replace(/\\s+/g, ' ').trim() : '',
-    heroBreaks: headline ? headline.querySelectorAll('br').length : 0,
-    heroMarkText: mark ? mark.textContent : '',
-    heroMarkColor: mark ? getComputedStyle(mark).color : '',
-    heroCyanText: cyan ? cyan.textContent : '',
-    heroCyanColor: cyan ? getComputedStyle(cyan).color : '',
-    h1Count: document.querySelectorAll('h1').length,
-    headingLevels: Array.from(document.querySelectorAll('h1,h2,h3,h4,h5,h6')).map((h) => Number(h.tagName[1])),
+    url: location.href, clientWidth: vw, innerWidth: window.innerWidth,
+    scrollWidth: de.scrollWidth, bodyScrollWidth: document.body.scrollWidth, scrollHeight: de.scrollHeight,
+    bodyOverflowX: cs(document.body).overflowX,
+    rootScrollSnap: cs(de).scrollSnapType, bodyScrollSnap: cs(document.body).scrollSnapType,
+    rootScrollBehavior: cs(de).scrollBehavior, scrollPaddingTop: cs(de).scrollPaddingTop,
+    servicesScrollMarginTop: document.getElementById('services') ? cs(document.getElementById('services')).scrollMarginTop : null,
+    snapAligns: topSections.map((el) => cs(el).scrollSnapAlign),
+    innerSnapAligns: Array.from(document.querySelectorAll('#quote-form, .nvd-pricing-card, .nvd-hero__form-panel, .nvd-footer__col')).map((el) => cs(el).scrollSnapAlign),
+    headerHeight: header ? Math.round(header.getBoundingClientRect().height) : null,
+    headerRect: rect(header), headerInnerRect: rect(headerInner), heroInnerRect: rect(heroInner),
+    alignment: headerInner && heroInner ? { leftDelta: Math.round(headerInner.getBoundingClientRect().left - heroInner.getBoundingClientRect().left),
+      rightDelta: Math.round(headerInner.getBoundingClientRect().right - heroInner.getBoundingClientRect().right) } : null,
+    verticalCenters: { header: header ? Math.round(header.getBoundingClientRect().top + header.getBoundingClientRect().height / 2) : null,
+      logo: logo ? Math.round(logo.getBoundingClientRect().top + logo.getBoundingClientRect().height / 2) : null,
+      nav: nav && cs(nav).display !== 'none' ? Math.round(nav.getBoundingClientRect().top + nav.getBoundingClientRect().height / 2) : null,
+      actions: actions ? Math.round(actions.getBoundingClientRect().top + actions.getBoundingClientRect().height / 2) : null },
+    navDisplay: nav ? cs(nav).display : null, toggleDisplay: toggle ? cs(toggle).display : null,
+    activeLinks: navLinks.filter((a) => a.ariaCurrent).map((a) => a.text),
+    activeCount: navLinks.filter((a) => a.ariaCurrent).length,
+    activeClassCount: navLinks.filter((a) => a.activeClass).length,
+    logo: logoInfo(logo), footerLogo: logoInfo(footerLogo),
+    sections, overlaps, overflowing, cards, priceCards, carousel,
+    atmosphereText, pseudoText, svgText, placeholders, navLinks, duplicateIds,
+    idCounts, semanticIdsUnique, contactInsideHome, quoteFormInsideHome,
+    topSectionIds: topSections.map((el) => el.id),
+    hashHrefs, hashTargetsUnique, observedIds, observedMatchesNav,
     emptyHrefCount: document.querySelectorAll('a[href="#"], a:not([href])').length,
-    formLabels: Array.from(document.querySelectorAll('.nvd-quote-form label')).map((l) => l.textContent.replace(/\\s+/g, ' ').trim()),
-    formFieldCount: document.querySelectorAll('.nvd-quote-form .nvd-form__field').length,
+    formControls, decor,
+    policyLinks: Array.from(document.querySelectorAll('a')).filter((a) => /privacy/i.test(a.textContent)).map((a) => a.getAttribute('href')),
+    h1Count: document.querySelectorAll('h1').length,
     loadedImages: Array.from(document.querySelectorAll('img')).filter((img) => img.complete && img.naturalWidth > 0).length,
     totalImages: document.querySelectorAll('img').length,
-    imageDetails: Array.from(document.querySelectorAll('img')).map((img) => ({
-      src: img.currentSrc || img.src,
-      loading: img.loading,
-      complete: img.complete,
-      naturalWidth: img.naturalWidth,
-    })),
-    sectionOrder: Array.from(document.querySelectorAll('header.nvd-header, .nvd-homepage > section, footer.nvd-footer')).map((el) => {
-      const cls = String(el.className || '');
-      return cls.split(' ').find((c) => c === 'nvd-header' || c === 'nvd-hero' || c.startsWith('nvd-section--') || c === 'nvd-footer') || el.tagName.toLowerCase();
-    }),
-    contentWidth: Math.max(0, ...Array.from(document.querySelectorAll('.nvd-container')).map((el) => Math.round(el.getBoundingClientRect().width))),
-    carouselTrackTabindex: track ? track.getAttribute('tabindex') : null,
-    carouselTrackLabel: track ? track.getAttribute('aria-label') : null,
-    navToggleExists: Boolean(document.querySelector('.nvd-nav-toggle')),
-    jsEnhanced: document.documentElement.classList.contains('nvd-js'),
-    a11y: (() => {
-      const ids = Array.from(document.querySelectorAll('[id]')).map((el) => el.id);
-      const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
-      const controls = Array.from(document.querySelectorAll('input:not([type="hidden"]), select, textarea, button'));
-      const unlabeledControls = controls.filter((el) => {
-        if (el.disabled && el.closest('.nvd-form__hp')) return false;
-        const aria = (el.getAttribute('aria-label') || '').trim();
-        const text = (el.textContent || '').trim();
-        const labelled = el.id && document.querySelector('label[for="' + CSS.escape(el.id) + '"]');
-        return !aria && !text && !labelled;
-      }).map((el) => el.outerHTML.slice(0, 120));
-      const unnamedLinks = Array.from(document.querySelectorAll('a')).filter((a) => {
-        const aria = (a.getAttribute('aria-label') || '').trim();
-        const text = (a.textContent || '').trim();
-        const imgAlt = Array.from(a.querySelectorAll('img')).map((img) => img.alt || '').join(' ').trim();
-        return !aria && !text && !imgAlt;
-      }).map((a) => a.outerHTML.slice(0, 200));
-      const imgsNoAlt = Array.from(document.querySelectorAll('img')).filter((img) => !img.hasAttribute('alt')).length;
-      const hiddenFocusable = Array.from(document.querySelectorAll('[aria-hidden="true"] *')).filter((el) => {
-        const ti = el.getAttribute('tabindex');
-        return ti !== '-1' && !el.disabled && /^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(el.tagName);
-      }).length;
-      const landmarks = {
-        header: document.querySelectorAll('header').length,
-        main: document.querySelectorAll('main').length,
-        footer: document.querySelectorAll('footer').length,
-        nav: document.querySelectorAll('nav').length,
-        status: document.querySelectorAll('[role="status"]').length,
-      };
-      const levels = Array.from(document.querySelectorAll('h1,h2,h3,h4,h5,h6')).map((h) => Number(h.tagName[1]));
-      const jumps = levels.filter((level, i) => i > 0 && level > levels[i - 1] + 1);
-      return { duplicateIds: duplicates, unlabeledControls, unnamedLinks, imgsNoAlt, hiddenFocusable, landmarks, headingJumps: jumps.length };
-    })(),
   };
 })()`;
+
+const STATE = `(() => {
+  const active = Array.from(document.querySelectorAll('#nvd-header-nav a[aria-current]')).map((a) => a.textContent.trim());
+  const header = document.querySelector('.nvd-header');
+  const ids = ['home','services','process','why-us','pricing','work','contact','security','metrics','quote-form'];
+  const targets = Object.fromEntries(ids.map((id) => {
+    const el = document.getElementById(id);
+    if (!el) return [id, null];
+    const r = el.getBoundingClientRect();
+    return [id, { top: Math.round(r.top), bottom: Math.round(r.bottom), height: Math.round(r.height) }];
+  }));
+  const heading = document.querySelector('#contact .nvd-section-heading__title');
+  const hr = heading ? heading.getBoundingClientRect() : null;
+  return { hash: location.hash, scrollY: Math.round(window.scrollY),
+    headerBottom: Math.round(header.getBoundingClientRect().bottom),
+    contactHeading: hr ? { top: Math.round(hr.top), bottom: Math.round(hr.bottom) } : null,
+    active, targets };
+})()`;
+
+async function settle(ms = 1000) {
+  await sleep(ms);
+  return evaluate(STATE);
+}
+
+async function clickNav(hash) {
+  return evaluate(`(() => {
+    const links = Array.from(document.querySelectorAll('#nvd-header-nav a'));
+    const a = '${hash}' === '#home'
+      ? links.find((x) => x.textContent.trim() === 'Home' || x.getAttribute('href') === '/' || x.getAttribute('href') === location.origin + '/')
+      : links.find((x) => x.getAttribute('href') === '${hash}');
+    if (!a) return null;
+    a.click();
+    return Array.from(document.querySelectorAll('#nvd-header-nav a[aria-current]')).map((x) => x.textContent.trim());
+  })()`);
+}
+
+async function setScroll(kind) {
+  return evaluate(`(() => {
+    const de = document.documentElement;
+    if ('${kind}' === 'top') window.scrollTo(0, 0);
+    else if ('${kind}' === 'middle') window.scrollTo(0, Math.round(de.scrollHeight * 0.45));
+    else window.scrollTo(0, de.scrollHeight);
+    return Math.round(window.scrollY);
+  })()`);
+}
+
+async function testAnchors(width, height, includeClicks) {
+  await send('browsingContext.setViewport', { context, viewport: { width, height } });
+  const result = { width, direct: [], clicks: [], history: [] };
+  const hashes = ['#home', '#services', '#process', '#why-us', '#pricing', '#work', '#contact'];
+
+  for (const hash of hashes) {
+    await send('browsingContext.navigate', { context, url: URL_TO_TEST + hash, wait: 'complete' });
+    result.direct.push({ hash, ...(await settle(850)) });
+  }
+
+  if (includeClicks) {
+    await send('browsingContext.navigate', { context, url: URL_TO_TEST, wait: 'complete' });
+    await sleep(600);
+    for (const from of ['top', 'middle', 'bottom']) {
+      for (const hash of hashes) {
+        await setScroll(from);
+        await sleep(700);
+        const immediate = await clickNav(hash);
+        result.clicks.push({ from, hash, immediate, ...(await settle(850)) });
+      }
+    }
+    await send('browsingContext.navigate', { context, url: URL_TO_TEST + '#services', wait: 'complete' });
+    await sleep(800);
+    await clickNav('#pricing');
+    await settle(850);
+    await evaluate('history.back()');
+    result.history.push({ action: 'back', ...(await settle(850)) });
+    await evaluate('history.forward()');
+    result.history.push({ action: 'forward', ...(await settle(850)) });
+  }
+  return result;
+}
+
+async function testInteractions(width, height) {
+  await send('browsingContext.setViewport', { context, viewport: { width, height } });
+  await send('browsingContext.navigate', { context, url: URL_TO_TEST, wait: 'complete' });
+  await sleep(650);
+
+  const menuState = `(() => {
+    const t = document.querySelector('.nvd-nav-toggle');
+    const n = document.getElementById('nvd-header-nav');
+    const h = document.querySelector('.nvd-header');
+    return { expanded: t?.getAttribute('aria-expanded'), open: n?.classList.contains('is-open'),
+      navDisplay: n ? getComputedStyle(n).display : null,
+      htmlLocked: document.documentElement.classList.contains('nvd-nav-open'),
+      bodyOverflow: getComputedStyle(document.body).overflow,
+      focus: document.activeElement?.textContent?.trim().slice(0, 40) || document.activeElement?.tagName || null,
+      headerBottom: h ? Math.round(h.getBoundingClientRect().bottom) : null };
+  })()`;
+
+  const menu = {};
+  menu.initial = await evaluate(menuState);
+  await evaluate(`document.querySelector('.nvd-nav-toggle').click()`);
+  menu.opened = await evaluate(menuState);
+  await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
+  menu.escape = await evaluate(menuState);
+  await evaluate(`document.querySelector('.nvd-nav-toggle').click()`);
+  await evaluate(`Array.from(document.querySelectorAll('#nvd-header-nav a')).find((a) => a.getAttribute('href') === '#services').click()`);
+  await sleep(900);
+  menu.linkSelect = await evaluate(`(() => {
+    const s = document.getElementById('services');
+    const h = document.querySelector('.nvd-header');
+    return { hash: location.hash, targetTop: Math.round(s.getBoundingClientRect().top),
+      headerBottom: Math.round(h.getBoundingClientRect().bottom),
+      open: document.getElementById('nvd-header-nav').classList.contains('is-open'),
+      active: Array.from(document.querySelectorAll('#nvd-header-nav a[aria-current]')).map((a) => a.textContent.trim()) };
+  })()`);
+
+  await send('browsingContext.navigate', { context, url: URL_TO_TEST, wait: 'complete' });
+  await sleep(550);
+  const carouselState = `(() => {
+    const t = document.querySelector('[data-nvd-track]');
+    const next = document.querySelector('[data-nvd-next]');
+    const prev = document.querySelector('[data-nvd-prev]');
+    return { scrollLeft: Math.round(t.scrollLeft), max: Math.round(t.scrollWidth - t.clientWidth),
+      overflowX: getComputedStyle(t).overflowX, snap: getComputedStyle(t).scrollSnapType,
+      touchAction: getComputedStyle(t).touchAction, transform: getComputedStyle(t).transform,
+      tabIndex: t.getAttribute('tabindex'), nextDisabled: next?.disabled, prevDisabled: prev?.disabled };
+  })()`;
+  const carousel = { initial: await evaluate(carouselState) };
+  await evaluate(`document.querySelector('[data-nvd-next]').click()`);
+  await sleep(300);
+  carousel.afterNext = await evaluate(carouselState);
+  await evaluate(`document.querySelector('[data-nvd-track]').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true,cancelable:true}))`);
+  await sleep(300);
+  carousel.afterArrowLeft = await evaluate(carouselState);
+
+  const form = await evaluate(`(() => {
+    const f = document.getElementById('quote-form');
+    f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    return { status: (f.querySelector('.nvd-form__status')?.textContent || '').trim(),
+      invalid: f.querySelectorAll('[aria-invalid="true"]').length, novalidate: f.hasAttribute('novalidate') };
+  })()`);
+
+  return { width, menu, carousel, form };
+}
+
+async function testSemanticFlows(width, height, captureShots = false) {
+  await send('browsingContext.setViewport', { context, viewport: { width, height } });
+
+  async function state() {
+    return settle(900);
+  }
+
+  async function clickHeaderQuote() {
+    return evaluate(`(() => {
+      const a = Array.from(document.querySelectorAll('a')).find((x) => x.getAttribute('href') === '#quote-form');
+      if (!a) return null;
+      a.click();
+      return Array.from(document.querySelectorAll('#nvd-header-nav a[aria-current]')).map((x) => x.textContent.trim());
+    })()`);
+  }
+
+  const flows = {};
+
+  /* 1. No hash: Hero visible, HOME active. */
+  await send('browsingContext.navigate', { context, url: URL_TO_TEST, wait: 'complete' });
+  flows.noHash = await state();
+  if (captureShots) flows.noHashScreenshot = await capture(`home-active-${width}.png`);
+
+  /* 2. Direct /#contact: standalone Contact section, heading below header. */
+  await send('browsingContext.navigate', { context, url: URL_TO_TEST + '#contact', wait: 'complete' });
+  flows.directContact = await state();
+  if (captureShots) flows.contactScreenshot = await capture(`contact-direct-${width}.png`);
+
+  /* 3. Click CONTACT from the top of the page. */
+  await send('browsingContext.navigate', { context, url: URL_TO_TEST, wait: 'complete' });
+  await setScroll('top');
+  await sleep(400);
+  flows.clickContactImmediate = await clickNav('#contact');
+  flows.clickContact = await state();
+
+  /* 4. Click the quote CTA: lands on the Hero form, HOME stays active. */
+  await send('browsingContext.navigate', { context, url: URL_TO_TEST, wait: 'complete' });
+  await sleep(500);
+  flows.quoteImmediate = await clickHeaderQuote();
+  flows.quoteCta = await state();
+
+  /* 5. Click HOME after reaching Contact. */
+  await send('browsingContext.navigate', { context, url: URL_TO_TEST + '#contact', wait: 'complete' });
+  await sleep(600);
+  await clickNav('#home');
+  flows.homeAfterContact = await state();
+
+  /* 6. Browser Back/Forward keep hash + active state consistent. */
+  await send('browsingContext.navigate', { context, url: URL_TO_TEST + '#contact', wait: 'complete' });
+  await sleep(600);
+  await clickNav('#home');
+  await sleep(600);
+  await evaluate('history.back()');
+  flows.historyBack = await state();
+  await evaluate('history.forward()');
+  flows.historyForward = await state();
+
+  return { width, height, flows };
+}
+
+async function focusCapture(selector, filename, targetWidth, targetHeight, toBottom = false) {
+  await send('browsingContext.setViewport', { context, viewport: { width: targetWidth, height: targetHeight } });
+  await evaluate(`(() => {
+    document.documentElement.style.scrollBehavior = 'auto';
+    if (${toBottom ? 'true' : 'false'}) { window.scrollTo(0, document.documentElement.scrollHeight); return window.scrollY; }
+    if ('${selector}' === '.nvd-header' || '${selector}' === '.nvd-hero') {
+      window.scrollTo(0, 0);
+      return Math.round(window.scrollY);
+    }
+    const el = document.querySelector('${selector}');
+    if (!el) return 0;
+    const y = el.getBoundingClientRect().top + window.scrollY - 80;
+    window.scrollTo(0, Math.max(0, y));
+    return Math.round(window.scrollY);
+  })()`);
+  await sleep(250);
+  return capture(filename);
+}
 
 async function run() {
   await new Promise((resolve, reject) => {
@@ -195,102 +536,91 @@ async function run() {
     url: URL_TO_TEST,
     browser: 'Firefox Developer Edition (headless, WebDriver BiDi)',
     generatedAt: new Date().toISOString(),
-    widths: [],
+    viewports: [],
+    anchors: {},
+    interactions: [],
+    semanticFlows: [],
+    screenshots: [],
     consoleErrors,
   };
 
-  for (const width of WIDTHS) {
-    await send('browsingContext.setViewport', { context, viewport: { width, height: 900 } });
+  for (const vp of VIEWPORTS) {
+    await send('browsingContext.setViewport', { context, viewport: vp });
     await send('browsingContext.navigate', { context, url: URL_TO_TEST, wait: 'complete' });
     await sleep(500);
 
-    const measured = await evaluate(MEASURE);
-
-    // Lazy images below the fold are intentionally not loaded on first paint.
-    // Force eager loading to prove every image URL actually resolves.
+    const audit = await evaluate(AUDIT);
     await evaluate(`(() => { document.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; }); return true; })()`);
-    await sleep(600);
+    await sleep(500);
     const imageLoad = await evaluate(`(() => {
       const imgs = Array.from(document.querySelectorAll('img'));
       const failed = imgs.filter((img) => !img.complete || img.naturalWidth === 0).map((img) => img.currentSrc || img.src);
       return { total: imgs.length, loaded: imgs.length - failed.length, failed };
     })()`);
 
-    // Exercise interactive behaviour once on a mobile-sized viewport.
-    let interaction = null;
-    if (width === 390) {
-      interaction = await evaluate(`(() => {
-        const toggle = document.querySelector('.nvd-nav-toggle');
-        const nav = document.getElementById('nvd-header-nav');
-        const before = toggle ? toggle.getAttribute('aria-expanded') : null;
-        if (toggle) toggle.click();
-        const opened = toggle ? toggle.getAttribute('aria-expanded') : null;
-        const navOpen = Boolean(nav && nav.classList.contains('is-open'));
-        if (toggle) toggle.click();
-        const closed = toggle ? toggle.getAttribute('aria-expanded') : null;
-
-        const track = document.querySelector('[data-nvd-track]');
-        const next = document.querySelector('[data-nvd-next]');
-        const prev = document.querySelector('[data-nvd-prev]');
-        const start = track ? track.style.transform : '';
-        if (next) next.click();
-        const afterClick = track ? track.style.transform : '';
-        if (track) track.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
-        const afterKey = track ? track.style.transform : '';
-
-        const form = document.getElementById('nvd-quote-form');
-        if (form) form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-        const status = form ? (form.querySelector('.nvd-form__status')?.textContent || '').trim() : '';
-        const invalidCount = form ? form.querySelectorAll('[aria-invalid="true"]').length : 0;
-
-        return { navBefore: before, navOpened: opened, navOpenClass: navOpen, navClosed: closed, carouselStart: start, carouselAfterClick: afterClick, carouselAfterArrowLeft: afterKey, formStatus: status, invalidCount, prevDisabled: prev ? prev.disabled : null, nextDisabled: next ? next.disabled : null };
-      })()`);
-      await sleep(100);
+    let screenshot = null;
+    if (FULL_SHOT_WIDTHS.includes(vp.width)) {
+      const fullHeight = Math.min(audit.scrollHeight, 18000);
+      await send('browsingContext.setViewport', { context, viewport: { width: vp.width, height: fullHeight } });
+      await sleep(220);
+      screenshot = await capture(`home-${vp.width}.png`);
+      await send('browsingContext.setViewport', { context, viewport: vp });
     }
 
-    const shot = await send('browsingContext.captureScreenshot', {
-      context,
-      format: { type: 'png' },
+    report.viewports.push({ viewport: vp, audit, imageLoad, screenshot,
+      noHorizontalOverflow: audit.scrollWidth <= audit.clientWidth && audit.overflowing.length === 0,
+      noOverlap: audit.overlaps.length === 0,
+      noEscaping: audit.sections.every((s) => s.escaping.length === 0),
+      oneActiveLink: audit.activeCount === 1,
+      sharedAlignment: audit.alignment && Math.abs(audit.alignment.leftDelta) <= 1 && Math.abs(audit.alignment.rightDelta) <= 1,
+      pricingEqual: audit.priceCards.length === 2
+        && Math.abs(audit.priceCards[0].card.w - audit.priceCards[1].card.w) <= 1
+        && (vp.width >= 1024 ? Math.abs(audit.priceCards[0].card.y - audit.priceCards[1].card.y) <= 2
+          : Math.abs(audit.priceCards[0].card.y - audit.priceCards[1].card.y) > 2),
+      mobilePricingOrder: vp.width >= 768 || audit.priceCards.every((p) => !p.name || !p.media || p.media.top >= p.name.bottom - 2),
+      semanticIdsUnique: audit.semanticIdsUnique && audit.duplicateIds.length === 0,
+      semanticStructure: !audit.contactInsideHome && audit.quoteFormInsideHome,
+      uniqueNavTargets: audit.hashTargetsUnique && audit.observedMatchesNav,
+      snapSafety: audit.snapAligns.length === 7 && audit.snapAligns.every((v) => v === 'start')
+        && audit.innerSnapAligns.every((v) => v !== 'start'),
+      activeState: audit.activeCount === 1 && audit.activeClassCount === 1,
     });
-    const screenshot = path.join(OUT_DIR, `home-${width}.png`);
-    fs.writeFileSync(screenshot, Buffer.from(shot.data, 'base64'));
 
-    // Also capture the pricing composition on desktop and mobile.
-    let pricingScreenshot = null;
-    if (width === 1440 || width === 360) {
-      await evaluate(`(() => {
-        document.documentElement.style.scrollBehavior = 'auto';
-        const el = document.getElementById('nvd-pricing-heading');
-        if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 20);
-        return window.scrollY;
-      })()`);
-      await sleep(250);
-      const priceShot = await send('browsingContext.captureScreenshot', { context, format: { type: 'png' } });
-      pricingScreenshot = path.join(OUT_DIR, `home-${width}-pricing.png`);
-      fs.writeFileSync(pricingScreenshot, Buffer.from(priceShot.data, 'base64'));
-    }
-
-    report.widths.push({
-      requestedWidth: width,
-      measured,
-      imageLoad,
-      interaction,
-      screenshot: path.relative(process.cwd(), screenshot),
-      pricingScreenshot: pricingScreenshot ? path.relative(process.cwd(), pricingScreenshot) : null,
-      noHorizontalOverflow: measured.scrollWidth <= measured.clientWidth && measured.overflowingElements.length === 0,
-      pricingEqualSideBySide: width >= 1024 ? measured.pricingSideBySide : !measured.pricingSideBySide,
-    });
+    console.log(`${vp.width}x${vp.height}: overflow=${audit.overflowing.length} overlap=${audit.overlaps.length} escaping=${audit.sections.reduce((n, s) => n + s.escaping.length, 0)} header=${audit.headerHeight}px align=${audit.alignment?.leftDelta}/${audit.alignment?.rightDelta} active=${audit.activeCount} snap=${audit.rootScrollSnap} images=${imageLoad.loaded}/${imageLoad.total}`);
   }
+  const semanticPass = report.viewports.every((v) => v.semanticIdsUnique && v.semanticStructure
+    && v.uniqueNavTargets && v.snapSafety && v.activeState);
+  console.log(`semantic_ids_structure_nav_snap_active=${semanticPass}`);
+
+  report.anchors.desktop = await testAnchors(1280, 800, true);
+  report.anchors.mobile = await testAnchors(390, 844, false);
+  report.interactions.push(await testInteractions(390, 844));
+  report.interactions.push(await testInteractions(360, 800));
+  report.semanticFlows.push(await testSemanticFlows(1440, 900, true));
+  report.semanticFlows.push(await testSemanticFlows(390, 844, true));
+  report.semanticFlows.push(await testSemanticFlows(360, 800, false));
+
+  await send('browsingContext.navigate', { context, url: URL_TO_TEST, wait: 'complete' });
+  await sleep(500);
+  report.screenshots.push(await focusCapture('.nvd-header', 'focus-header-1440.png', 1440, 900));
+  report.screenshots.push(await focusCapture('.nvd-hero', 'focus-hero-1440.png', 1440, 900));
+  report.screenshots.push(await focusCapture('#why-us', 'focus-why-us-1440.png', 1440, 900));
+  report.screenshots.push(await focusCapture('#contact', 'focus-contact-1440.png', 1440, 900));
+  report.screenshots.push(await focusCapture('#pricing', 'focus-pricing-1440.png', 1440, 900));
+  report.screenshots.push(await focusCapture('.nvd-header', 'focus-header-390.png', 390, 844));
+  report.screenshots.push(await focusCapture('.nvd-hero', 'focus-hero-390.png', 390, 844));
+  report.screenshots.push(await focusCapture('#why-us', 'focus-why-us-390.png', 390, 844));
+  report.screenshots.push(await focusCapture('#contact', 'focus-contact-390.png', 390, 844));
+  report.screenshots.push(await focusCapture('#pricing', 'focus-pricing-390.png', 390, 844));
+  report.screenshots.push(await focusCapture('#work', 'focus-work-390.png', 390, 844));
+  report.screenshots.push(await focusCapture('#metrics', 'focus-metrics-390.png', 390, 844));
+  report.screenshots.push(await focusCapture('.nvd-footer', 'focus-footer-390.png', 390, 844, true));
 
   await send('session.end', {});
-  fs.writeFileSync(path.join(OUT_DIR, 'layout-report.json'), JSON.stringify(report, null, 2) + '\n');
-
-  for (const row of report.widths) {
-    const m = row.measured;
-    console.log(`${row.requestedWidth}: scroll=${m.scrollWidth}/${m.clientWidth} overflowEls=${m.overflowingElements.length} pricingSideBySide=${m.pricingSideBySide} imgs=${row.imageLoad.loaded}/${row.imageLoad.total} (lazy-at-paint=${m.loadedImages}/${m.totalImages})`);
-  }
+  fs.writeFileSync(path.join(OUT_DIR, 'corrective-report.json'), JSON.stringify(report, null, 2) + '\n');
   console.log(`consoleErrors=${report.consoleErrors.length}`);
-  console.log(`report=${path.join(OUT_DIR, 'layout-report.json')}`);
+  console.log(`report=${path.join(OUT_DIR, 'corrective-report.json')}`);
+  console.log(`screenshots=${report.viewports.filter((v) => v.screenshot).length + report.screenshots.length}`);
   ws.close();
   process.exit(0);
 }

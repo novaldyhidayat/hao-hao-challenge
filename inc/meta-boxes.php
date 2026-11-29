@@ -31,7 +31,7 @@ function nvd_section_schemas(): array {
 
 		// ---- SECTION 1: Header / navigation --------------------------------
 		'nvd_header' => array(
-			'title'  => __( 'Section 1 — Header / Navigation', 'novaldy-custom' ),
+			'title'  => __( 'Header / Navigation', 'novaldy-custom' ),
 			'fields' => array(
 				array( 'name' => 'cta_label', 'label' => __( 'Primary CTA button label', 'novaldy-custom' ), 'type' => 'text' ),
 				array( 'name' => 'cta_url', 'label' => __( 'Primary CTA button URL', 'novaldy-custom' ), 'type' => 'url' ),
@@ -42,7 +42,7 @@ function nvd_section_schemas(): array {
 
 		// ---- SECTION 2: Hero + free quote form -----------------------------
 		'nvd_hero' => array(
-			'title'  => __( 'Section 2 — Hero + Free Quote', 'novaldy-custom' ),
+			'title'  => __( 'Hero & Quote Form', 'novaldy-custom' ),
 			'fields' => array(
 				array( 'name' => 'eyebrow', 'label' => __( 'Eyebrow', 'novaldy-custom' ), 'type' => 'text' ),
 				array( 'name' => 'headline', 'label' => __( 'Headline (green: <mark>word</mark>, cyan: <span class="nvd-accent-cyan">word</span>)', 'novaldy-custom' ), 'type' => 'headline', 'default' => 'WE <mark>BUILD</mark>, <span class="nvd-accent-cyan">SHIP</span> AND<br><mark>GROW</mark> YOUR DIGITAL<br>BUSINESS' ),
@@ -86,7 +86,7 @@ function nvd_section_schemas(): array {
 
 		// ---- SECTION 3: End-to-end builds ---------------------------------
 		'nvd_services' => array(
-			'title'  => __( 'Section 3 — End-to-end builds (6 cards)', 'novaldy-custom' ),
+			'title'  => __( 'Services', 'novaldy-custom' ),
 			'fields' => array(
 				array( 'name' => 'heading', 'label' => __( 'Heading', 'novaldy-custom' ), 'type' => 'headline', 'default' => 'End-to-end builds, not just design files' ),
 				array( 'name' => 'subheading', 'label' => __( 'Supporting text', 'novaldy-custom' ), 'type' => 'textarea' ),
@@ -100,7 +100,7 @@ function nvd_section_schemas(): array {
 
 		// ---- SECTION 4: From first message to live site -------------------
 		'nvd_process' => array(
-			'title'  => __( 'Section 4 — From first message to live site (5 cards)', 'novaldy-custom' ),
+			'title'  => __( 'Process', 'novaldy-custom' ),
 			'fields' => array(
 				array( 'name' => 'heading', 'label' => __( 'Heading', 'novaldy-custom' ), 'type' => 'headline', 'default' => 'From first message to live site!' ),
 				array( 'name' => 'subheading', 'label' => __( 'Supporting text', 'novaldy-custom' ), 'type' => 'textarea' ),
@@ -114,7 +114,7 @@ function nvd_section_schemas(): array {
 
 		// ---- SECTION 5: Business advantages -------------------------------
 		'nvd_advantages' => array(
-			'title'  => __( 'Section 5 — Business advantages (6 items)', 'novaldy-custom' ),
+			'title'  => __( 'Benefits', 'novaldy-custom' ),
 			'fields' => array(
 				array( 'name' => 'heading', 'label' => __( 'Heading', 'novaldy-custom' ), 'type' => 'headline', 'default' => 'Built for businesses that need results, not just a website' ),
 				array( 'name' => 'subheading', 'label' => __( 'Supporting text', 'novaldy-custom' ), 'type' => 'textarea' ),
@@ -128,7 +128,7 @@ function nvd_section_schemas(): array {
 
 		// ---- SECTION 6: Pricing -------------------------------------------
 		'nvd_pricing' => array(
-			'title'  => __( 'Section 6 — Pricing', 'novaldy-custom' ),
+			'title'  => __( 'Pricing', 'novaldy-custom' ),
 			'fields' => array(
 				array( 'name' => 'heading', 'label' => __( 'Heading', 'novaldy-custom' ), 'type' => 'headline', 'default' => 'Pick a package, or tell us what you need' ),
 				array( 'name' => 'supporting', 'label' => __( 'Supporting text', 'novaldy-custom' ), 'type' => 'textarea' ),
@@ -161,7 +161,7 @@ function nvd_section_schemas(): array {
 
 		// ---- SECTION 7: Portfolio / project showcase ----------------------
 		'nvd_portfolio' => array(
-			'title'  => __( 'Section 7 — Portfolio / project showcase', 'novaldy-custom' ),
+			'title'  => __( 'Selected Work', 'novaldy-custom' ),
 			'fields' => array(
 				array( 'name' => 'heading', 'label' => __( 'Heading', 'novaldy-custom' ), 'type' => 'headline' ),
 				array( 'name' => 'subheading', 'label' => __( 'Supporting text', 'novaldy-custom' ), 'type' => 'textarea' ),
@@ -181,7 +181,7 @@ function nvd_section_schemas(): array {
 
 		// ---- SECTION 8: Data and payment security -------------------------
 		'nvd_security' => array(
-			'title'  => __( 'Section 8 — Data & payment security (6 cards)', 'novaldy-custom' ),
+			'title'  => __( 'Security', 'novaldy-custom' ),
 			'fields' => array(
 				array( 'name' => 'heading', 'label' => __( 'Heading', 'novaldy-custom' ), 'type' => 'headline', 'default' => 'Your data and payments are handled properly' ),
 				array( 'name' => 'subheading', 'label' => __( 'Supporting text', 'novaldy-custom' ), 'type' => 'textarea' ),
@@ -195,7 +195,7 @@ function nvd_section_schemas(): array {
 
 		// ---- SECTION 9: Performance statistics ----------------------------
 		'nvd_statistics' => array(
-			'title'  => __( 'Section 9 — Performance statistics', 'novaldy-custom' ),
+			'title'  => __( 'Results / Metrics', 'novaldy-custom' ),
 			'fields' => array(
 				array( 'name' => 'heading', 'label' => __( 'Heading', 'novaldy-custom' ), 'type' => 'headline', 'default' => "Sites we've built consistently rank, convert, and hold up under real traffic" ),
 				array( 'name' => 'description', 'label' => __( 'Supporting description', 'novaldy-custom' ), 'type' => 'textarea' ),
@@ -210,9 +210,33 @@ function nvd_section_schemas(): array {
 			),
 		),
 
-		// ---- SECTION 10: Footer (content from Homepage) -------------------
+		// ---- SECTION 10: Standalone contact destination ------------------
+		'nvd_contact' => array(
+			'title'  => __( 'Contact Section', 'novaldy-custom' ),
+			'fields' => array(
+				array( 'name' => 'eyebrow', 'label' => __( 'Eyebrow', 'novaldy-custom' ), 'type' => 'text', 'default' => 'LET’S TALK' ),
+				array( 'name' => 'heading', 'label' => __( 'Heading', 'novaldy-custom' ), 'type' => 'headline', 'default' => 'Have a project in mind?' ),
+				array( 'name' => 'description', 'label' => __( 'Short description', 'novaldy-custom' ), 'type' => 'textarea', 'default' => 'Tell us what you are building and we will reply with a practical plan, timeline, and quote.' ),
+				array( 'name' => 'availability_label', 'label' => __( 'Availability label', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Availability' ),
+				array( 'name' => 'availability', 'label' => __( 'Availability information', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Currently accepting new project enquiries.' ),
+				array( 'name' => 'details', 'label' => __( 'Contact details (email, phone, address, hours)', 'novaldy-custom' ), 'type' => 'repeater', 'item_fields' => array(
+					array( 'name' => 'type', 'label' => __( 'Type', 'novaldy-custom' ), 'type' => 'select', 'choices' => array(
+						'phone'   => __( 'Phone', 'novaldy-custom' ),
+						'mail'    => __( 'Email', 'novaldy-custom' ),
+						'map-pin' => __( 'Address', 'novaldy-custom' ),
+						'clock'   => __( 'Hours', 'novaldy-custom' ),
+					), 'default' => 'mail' ),
+					array( 'name' => 'value', 'label' => __( 'Value', 'novaldy-custom' ), 'type' => 'text' ),
+					array( 'name' => 'url', 'label' => __( 'Link URL (optional)', 'novaldy-custom' ), 'type' => 'url' ),
+				) ),
+				array( 'name' => 'cta_label', 'label' => __( 'CTA label', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Request a Quote' ),
+				array( 'name' => 'cta_url', 'label' => __( 'CTA URL', 'novaldy-custom' ), 'type' => 'url', 'default' => '#quote-form' ),
+			),
+		),
+
+		// ---- SECTION 11: Footer (content from Homepage) -------------------
 		'nvd_footer' => array(
-			'title'  => __( 'Section 10 — Footer', 'novaldy-custom' ),
+			'title'  => __( 'Footer', 'novaldy-custom' ),
 			'fields' => array(
 				array( 'name' => 'description', 'label' => __( 'Company description', 'novaldy-custom' ), 'type' => 'textarea' ),
 				array( 'name' => 'quick_links_heading', 'label' => __( 'Quick Links heading', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Quick Links' ),

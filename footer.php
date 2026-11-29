@@ -22,17 +22,8 @@ $nvd_contact_heading    = nvd_row_string( $nvd_footer, 'contact_heading', __( 'C
 $nvd_copyright          = nvd_row_string( $nvd_footer, 'copyright' );
 $nvd_contact            = isset( $nvd_footer['contact'] ) && is_array( $nvd_footer['contact'] ) ? $nvd_footer['contact'] : array();
 
-// Fall back to the site's configured admin email — never invent contact data.
-if ( empty( $nvd_contact ) ) {
-	$nvd_admin_email = (string) get_option( 'admin_email' );
-	if ( is_email( $nvd_admin_email ) ) {
-		$nvd_contact = array( array(
-			'type'  => 'mail',
-			'value' => $nvd_admin_email,
-			'url'   => 'mailto:' . $nvd_admin_email,
-		) );
-	}
-}
+// Only render details explicitly configured on the Homepage. Never expose the
+// WordPress admin address as a placeholder business contact.
 $nvd_social             = isset( $nvd_footer['social'] ) && is_array( $nvd_footer['social'] ) ? $nvd_footer['social'] : array();
 $nvd_legal_links        = isset( $nvd_footer['legal_links'] ) && is_array( $nvd_footer['legal_links'] ) ? $nvd_footer['legal_links'] : array();
 $nvd_footer_quick_meta  = isset( $nvd_footer['quick_links'] ) && is_array( $nvd_footer['quick_links'] ) ? $nvd_footer['quick_links'] : array();

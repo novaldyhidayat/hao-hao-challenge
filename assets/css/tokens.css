@@ -52,7 +52,7 @@
 	--font-weight-extra: 800;
 
 	--font-size-base: 16px;
-	--font-size-xs: 0.8125rem; /* 13px — labels/metadata only */
+	--font-size-xs: 0.875rem; /* 14px — minimum label/metadata size */
 	--font-size-sm: 0.9375rem; /* 15px — minimum card/supporting copy */
 	--font-size-md: 1rem;      /* 16px — body/form/important copy */
 	--font-size-lg: 1.125rem;
@@ -91,7 +91,10 @@
 	--container-narrow: 1180px;
 	--container-gutter: 32px;
 	--header-height: 64px;
-	--header-offset: calc(var(--header-height) + 16px);
+	--anchor-gap: 16px;
+	/* Single source for the sticky-header anchor offset. Scroll padding on the
+	   root and scroll margin on the target are additive, so each contributes half. */
+	--header-offset: calc(var(--header-height) + var(--anchor-gap));
 
 	/* Shared card system. */
 	--card-surface: var(--color-surface);

@@ -19,7 +19,7 @@ $headline   = nvd_row_string( $h, 'headline' );
 $desc       = nvd_row_string( $h, 'description' );
 $benefits   = isset( $h['benefits'] ) && is_array( $h['benefits'] ) ? $h['benefits'] : array();
 $p_label    = nvd_row_string( $h, 'primary_cta_label' );
-$p_url      = nvd_row_string( $h, 'primary_cta_url', '#nvd-quote-form' );
+$p_url      = nvd_row_string( $h, 'primary_cta_url', '#quote-form' );
 $s_label    = nvd_row_string( $h, 'secondary_cta_label' );
 $s_url      = nvd_row_string( $h, 'secondary_cta_url', '#nvd-portfolio-heading' );
 
@@ -46,7 +46,7 @@ $project_options = nvd_project_type_options();
 $budget_options  = nvd_budget_options();
 $notice          = nvd_quote_notice_state();
 ?>
-<section id="home" class="nvd-section nvd-hero" aria-labelledby="nvd-hero-heading" tabindex="-1">
+<section id="home" class="nvd-section nvd-hero page-section" aria-labelledby="nvd-hero-heading" tabindex="-1">
 	<?php nvd_component( 'background-effects', array( 'variant' => 'hero' ) ); ?>
 	<div class="nvd-container nvd-hero__inner">
 
@@ -78,8 +78,8 @@ $notice          = nvd_quote_notice_state();
 			<?php endif; ?>
 		</div>
 
-		<aside id="contact" class="nvd-hero__form-panel" aria-labelledby="nvd-quote-heading" tabindex="-1">
-			<form class="nvd-quote-form" id="nvd-quote-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" novalidate>
+		<aside class="nvd-hero__form-panel" aria-labelledby="nvd-quote-heading">
+			<form class="nvd-quote-form" id="quote-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" novalidate>
 				<?php wp_nonce_field( NVD_QUOTE_ACTION, NVD_QUOTE_NONCE ); ?>
 				<input type="hidden" name="action" value="<?php echo esc_attr( NVD_QUOTE_ACTION ); ?>" />
 				<?php // Honeypot (anti-spam); hidden from users & screen readers. ?>
@@ -119,11 +119,11 @@ $notice          = nvd_quote_notice_state();
 					nvd_component( 'form-field', array( 'id' => 'nvd_phone', 'name' => 'nvd_phone', 'label' => $phone_label, 'type' => 'tel', 'placeholder' => $phone_ph, 'autocomplete' => 'tel' ) );
 					nvd_component( 'form-field', array( 'id' => 'nvd_project', 'name' => 'nvd_project', 'label' => $project_label, 'type' => 'select', 'options' => $project_options, 'placeholder' => __( 'Select…', 'novaldy-custom' ) ) );
 					nvd_component( 'form-field', array( 'id' => 'nvd_budget', 'name' => 'nvd_budget', 'label' => $budget_label, 'type' => 'select', 'options' => $budget_options, 'placeholder' => $budget_ph ) );
-					nvd_component( 'form-field', array( 'id' => 'nvd_message', 'name' => 'nvd_message', 'label' => $message_label, 'type' => 'textarea', 'placeholder' => $message_ph, 'rows' => 4 ) );
+					nvd_component( 'form-field', array( 'id' => 'nvd_message', 'name' => 'nvd_message', 'label' => $message_label, 'type' => 'textarea', 'placeholder' => $message_ph, 'rows' => 3 ) );
 					?>
 				</div>
 
-				<?php nvd_component( 'button', array( 'type' => 'submit', 'label' => $submit_label, 'variant' => 'primary', 'size' => 'lg', 'class' => 'nvd-quote-form__submit', 'icon' => 'arrow-right' ) ); ?>
+				<?php nvd_component( 'button', array( 'type' => 'submit', 'label' => $submit_label, 'variant' => 'primary', 'size' => 'md', 'class' => 'nvd-quote-form__submit', 'icon' => 'arrow-right' ) ); ?>
 
 				<?php if ( '' !== $privacy ) : ?><p class="nvd-quote-form__privacy"><span class="nvd-check"><?php nvd_icon_out( 'shield-check' ); ?></span><span><?php echo esc_html( $privacy ); ?></span></p><?php endif; ?>
 			</form>

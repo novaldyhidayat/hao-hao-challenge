@@ -11,7 +11,7 @@
 	}
 
 	onReady( function () {
-		var form = document.getElementById( 'nvd-quote-form' );
+		var form = document.getElementById( 'quote-form' );
 		if ( ! form ) { return; }
 
 		var statusWrap = form.querySelector( '.nvd-form__status' );
@@ -20,6 +20,20 @@
 		var label = labelEl ? labelEl.textContent : '';
 
 		form.setAttribute( 'data-enhanced', 'true' );
+
+		/* Error hints stay in the DOM for aria-describedby, but are only
+		   displayed once the field is actually invalid. */
+		function setFieldInvalid( field, invalid ) {
+			if ( ! field ) { return; }
+			var wrap = field.closest ? field.closest( '.nvd-form__field' ) : null;
+			if ( invalid ) {
+				field.setAttribute( 'aria-invalid', 'true' );
+				if ( wrap ) { wrap.classList.add( 'is-invalid' ); }
+			} else {
+				field.removeAttribute( 'aria-invalid' );
+				if ( wrap ) { wrap.classList.remove( 'is-invalid' ); }
+			}
+		}
 
 		function setStatus( text, kind ) {
 			if ( ! statusWrap ) { return; }
@@ -36,12 +50,12 @@
 			var firstInvalid = null;
 
 			form.querySelectorAll( '[aria-invalid="true"]' ).forEach( function ( el ) {
-				el.removeAttribute( 'aria-invalid' );
+				setFieldInvalid( el, false );
 			} );
 
 			form.querySelectorAll( '[required]' ).forEach( function ( field ) {
 				if ( ( field.value || '' ).trim() === '' ) {
-					field.setAttribute( 'aria-invalid', 'true' );
+					setFieldInvalid( field, true );
 					if ( ! firstInvalid ) { firstInvalid = field; }
 					valid = false;
 				}
@@ -51,7 +65,7 @@
 			if ( email && email.value.trim() !== '' ) {
 				var re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 				if ( ! re.test( email.value.trim() ) ) {
-					email.setAttribute( 'aria-invalid', 'true' );
+					setFieldInvalid( email, true );
 					if ( ! firstInvalid ) { firstInvalid = email; }
 					valid = false;
 				}
@@ -61,7 +75,7 @@
 			if ( phone && phone.value.trim() !== '' ) {
 				var digits = phone.value.replace( /[^0-9]/g, '' );
 				if ( ! /^[0-9+()\s.-]+$/.test( phone.value.trim() ) || digits.length < 7 || digits.length > 20 ) {
-					phone.setAttribute( 'aria-invalid', 'true' );
+					setFieldInvalid( phone, true );
 					if ( ! firstInvalid ) { firstInvalid = phone; }
 					valid = false;
 				}
@@ -88,7 +102,7 @@
 		form.addEventListener( 'input', function ( event ) {
 			var field = event.target;
 			if ( field && field.hasAttribute( 'aria-invalid' ) && ( field.value || '' ).trim() !== '' ) {
-				field.removeAttribute( 'aria-invalid' );
+				setFieldInvalid( field, false );
 			}
 		} );
 

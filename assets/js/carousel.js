@@ -27,8 +27,6 @@
 			}
 		}
 
-		var reduceMotion = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
-
 		function maxScroll() {
 			return Math.max( 0, track.scrollWidth - track.clientWidth );
 		}
@@ -50,8 +48,10 @@
 
 		function scrollToLeft( left ) {
 			var clamped = Math.min( maxScroll(), Math.max( 0, left ) );
+			// 'auto' is deliberate: the browser still applies native scroll
+			// snap, and button/keyboard movement is deterministic everywhere.
 			if ( typeof track.scrollTo === 'function' ) {
-				track.scrollTo( { left: clamped, behavior: reduceMotion ? 'auto' : 'smooth' } );
+				track.scrollTo( { left: clamped, behavior: 'auto' } );
 			} else {
 				track.scrollLeft = clamped;
 			}

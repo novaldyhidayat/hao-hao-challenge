@@ -13,16 +13,17 @@
 	--nvd-t-bg: 900ms;
 }
 
-[id] { scroll-margin-top: var(--header-offset); }
+/* Pairs with html's scroll-padding-top; the two halves equal one offset.
+   Only the seven top-level navigable sections receive this target offset. */
+.page-section[id] { scroll-margin-top: calc(var(--header-offset) / 2); }
 
 @media (prefers-reduced-motion: no-preference) {
 	html {
 		scroll-behavior: smooth;
 		scroll-snap-type: y proximity;
 	}
-	/* Only true top-level sections are snap targets. Nested IDs are not. */
-	.nvd-homepage > .nvd-section,
-	.nvd-footer { scroll-snap-align: start; scroll-snap-stop: normal; }
+	/* Internal form targets must not become page snap points. */
+	.page-section { scroll-snap-align: start; scroll-snap-stop: normal; }
 }
 @media (prefers-reduced-motion: reduce) {
 	html {

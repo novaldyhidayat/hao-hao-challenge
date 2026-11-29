@@ -2,9 +2,12 @@
 .nvd-hero {
 	position: relative;
 	isolation: isolate;
-	overflow: hidden;
+	/* Primary content is never clipped. The decorative layer clips itself. */
+	height: auto;
+	overflow: visible;
 	border-top: 0;
-	padding-top: var(--spacing-3xl);
+	padding-top: 40px;
+	padding-bottom: var(--spacing-2xl);
 }
 .nvd-hero__inner {
 	position: relative;
@@ -66,7 +69,7 @@
 	background: linear-gradient(155deg, rgba(7, 24, 17, 0.98), rgba(2, 7, 5, 0.98));
 	border: var(--border-width) solid var(--color-border-strong);
 	border-radius: var(--radius-lg);
-	padding: var(--spacing-xl);
+	padding: var(--spacing-lg);
 	box-shadow: var(--shadow-lg), var(--glow-soft);
 	min-width: 0;
 	position: relative;

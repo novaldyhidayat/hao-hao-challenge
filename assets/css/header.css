@@ -83,7 +83,9 @@
 .nvd-nav a:hover::after { transform: scaleX(0.45); }
 .nvd-nav a:focus-visible { color: var(--color-text); }
 /* Section state is driven by one observer via aria-current="location". */
+.nvd-nav a.is-active,
 .nvd-nav a[aria-current="location"] { color: var(--color-primary); }
+.nvd-nav a.is-active::after,
 .nvd-nav a[aria-current="location"]::after { transform: scaleX(1); }
 
 .nvd-header__actions {

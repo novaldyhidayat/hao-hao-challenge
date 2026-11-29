@@ -42,6 +42,7 @@ function nvd_css_registry(): array {
 		'nvd-pricing'     => array( 'rel' => '/assets/css/pricing.css', 'scope' => 'homepage' ),
 		'nvd-portfolio'   => array( 'rel' => '/assets/css/portfolio.css', 'scope' => 'homepage' ),
 		'nvd-statistics'  => array( 'rel' => '/assets/css/statistics.css', 'scope' => 'homepage' ),
+		'nvd-contact'     => array( 'rel' => '/assets/css/contact.css', 'scope' => 'homepage' ),
 		// Animation layer (subtle; reduced-motion safe). Before responsive overrides.
 		'nvd-animations'  => array( 'rel' => '/assets/css/animations.css', 'scope' => 'last' ),
 		// Responsive + print LAST (enqueued after global + homepage).
@@ -158,7 +159,7 @@ function nvd_has_quote_form(): bool {
 	if ( ! is_front_page() ) {
 		return false;
 	}
-	return true; // hero always renders #nvd-quote-form on the homepage.
+	return true; // hero always renders #quote-form on the homepage.
 }
 
 /**

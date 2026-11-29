@@ -3,7 +3,8 @@
 
 html {
 	-webkit-text-size-adjust: 100%;
-	scroll-padding-top: var(--header-offset);
+	/* Fragment anchors: this half + .page-section's half = one header offset. */
+	scroll-padding-top: calc(var(--header-offset) / 2);
 	scrollbar-gutter: stable;
 }
 @media (prefers-reduced-motion: reduce) {

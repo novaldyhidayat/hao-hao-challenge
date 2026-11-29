@@ -239,7 +239,7 @@ function nvd_quote_redirect( string $status, string $reason = '' ): void {
 	}
 	$redirect = add_query_arg( $args, $target );
 	// Anchor back to the form.
-	$redirect .= '#nvd-quote-form';
+	$redirect .= '#quote-form';
 
 	wp_safe_redirect( $redirect );
 	exit;

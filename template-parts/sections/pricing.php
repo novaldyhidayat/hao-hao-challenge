@@ -21,9 +21,9 @@ $packages  = isset( $d['packages'] ) && is_array( $d['packages'] ) ? $d['package
 $cta_title = nvd_row_string( $d, 'cta_title' );
 $cta_text  = nvd_row_string( $d, 'cta_text' );
 $cta_btn   = nvd_row_string( $d, 'cta_button_label' );
-$cta_url   = nvd_row_string( $d, 'cta_button_url', '#nvd-quote-form' );
+$cta_url   = nvd_row_string( $d, 'cta_button_url', '#quote-form' );
 ?>
-<section id="pricing" class="nvd-section nvd-section--pricing" aria-labelledby="nvd-pricing-heading" tabindex="-1">
+<section id="pricing" class="nvd-section nvd-section--pricing page-section" aria-labelledby="nvd-pricing-heading" tabindex="-1">
 	<div class="nvd-container">
 
 		<div class="nvd-pricing__top">
@@ -59,7 +59,7 @@ $cta_url   = nvd_row_string( $d, 'cta_button_url', '#nvd-quote-form' );
 						'image_id'   => absint( $pkg['image'] ?? 0 ),
 						'features'   => $features,
 						'cta_label'  => nvd_row_string( $pkg, 'cta_label' ),
-						'cta_url'    => nvd_row_string( $pkg, 'cta_url', '#nvd-quote-form' ),
+						'cta_url'    => nvd_row_string( $pkg, 'cta_url', '#quote-form' ),
 						'featured'   => 2 === $i,
 					) );
 				endforeach; ?>
