@@ -1,5 +1,5 @@
-/** SECTION 6 — Pricing. */
-.nvd-section--pricing { background-color: var(--color-background); }
+/** SECTION 6 — Pricing: two equal side-by-side cards on desktop. */
+.nvd-section--pricing { background-color: var(--color-background); position: relative; }
 
 .nvd-pricing__top {
 	display: flex;
@@ -23,54 +23,77 @@
 .nvd-pricing__cta-title { font-size: var(--font-size-lg); margin: 0; }
 .nvd-pricing__cta-text { color: var(--color-text-muted); font-size: var(--font-size-sm); margin: 0; }
 
-/* Two large horizontal cards. */
-.nvd-pricing__cards { display: grid; gap: var(--spacing-xl); }
-.nvd-pricing-card {
+/* Equal-width columns, never stacked at desktop widths. */
+.nvd-pricing__cards {
 	display: grid;
-	grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-	gap: var(--spacing-2xl);
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--spacing-xl);
 	align-items: stretch;
-	background-color: var(--color-surface);
+}
+.nvd-pricing-card {
+	display: flex;
+	flex-direction: column;
+	gap: var(--spacing-lg);
+	align-items: stretch;
+	background: linear-gradient(160deg, var(--color-surface), var(--color-bg));
 	border: var(--border-width) solid var(--color-border);
 	border-radius: var(--radius-lg);
-	padding: var(--spacing-2xl);
+	padding: var(--spacing-xl);
 	min-width: 0;
-	transition: border-color 0.15s ease;
+	transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
 }
-.nvd-pricing-card:hover { border-color: var(--color-border-strong); }
-.nvd-pricing-card--featured { border-color: var(--color-primary); box-shadow: var(--glow-soft); }
+.nvd-pricing-card:hover { border-color: var(--color-border-strong); transform: translateY(-2px); }
+.nvd-pricing-card--featured {
+	border-color: var(--color-border-strong);
+	box-shadow: var(--shadow-green);
+}
 
-.nvd-pricing-card__main { display: flex; flex-direction: column; gap: var(--spacing-md); min-width: 0; }
+.nvd-pricing-card__main { display: flex; flex-direction: column; gap: var(--spacing-md); min-width: 0; flex: 1; }
 .nvd-pricing-card__note {
 	align-self: flex-start;
 	font-size: var(--font-size-xs);
+	font-weight: var(--font-weight-semibold);
 	text-transform: uppercase;
 	letter-spacing: var(--letter-spacing-wide);
 	color: var(--color-primary);
-	border: 1px solid var(--color-border);
+	border: var(--border-width) solid var(--color-border-strong);
+	background-color: rgba(97, 232, 91, 0.06);
 	border-radius: var(--radius-pill);
 	padding: var(--spacing-2xs) var(--spacing-sm);
 }
 .nvd-pricing-card__name { font-size: var(--font-size-2xl); margin: 0; }
 .nvd-pricing-card__price { display: flex; align-items: baseline; gap: var(--spacing-md); flex-wrap: wrap; margin: 0; }
-.nvd-pricing-card__amount { font-size: var(--font-size-4xl); font-weight: var(--font-weight-extra); color: var(--color-text); line-height: 1; }
+.nvd-pricing-card__amount {
+	font-size: clamp(2.5rem, 4vw, 3.5rem);
+	font-weight: var(--font-weight-extra);
+	color: var(--color-text);
+	line-height: 1;
+	letter-spacing: var(--letter-spacing-tight);
+}
+.nvd-pricing-card--featured .nvd-pricing-card__amount { color: var(--color-primary); text-shadow: 0 0 18px rgba(97, 232, 91, 0.28); }
 .nvd-pricing-card__billing { color: var(--color-text-muted); font-size: var(--font-size-sm); }
+.nvd-pricing-card__description { color: var(--color-text-muted); font-size: var(--font-size-sm); margin: 0; }
 
-.nvd-pricing-card__features { display: grid; gap: var(--spacing-sm); margin: var(--spacing-xs) 0; }
+.nvd-pricing-card__features { display: grid; gap: var(--spacing-sm); margin: var(--spacing-xs) 0; padding: 0; list-style: none; }
 .nvd-pricing-card__feature { display: flex; align-items: flex-start; gap: var(--spacing-sm); color: var(--color-text); font-size: var(--font-size-sm); }
 .nvd-pricing-card__check { color: var(--color-primary); flex: 0 0 auto; margin-top: 0.15em; width: 1em; height: 1em; }
 .nvd-pricing-card__check svg { width: 1em; height: 1em; }
 .nvd-pricing-card__cta { align-self: flex-start; margin-top: auto; }
 
-/* Decorative media column */
+/* Decorative illustration panel */
 .nvd-pricing-card__media {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	background-color: var(--color-surface-2);
+	background:
+		radial-gradient(circle at 50% 42%, rgba(97, 232, 91, 0.09), transparent 62%),
+		var(--color-surface-2);
 	border: var(--border-width) solid var(--color-border);
 	border-radius: var(--radius-md);
-	min-height: 220px;
-	padding: var(--spacing-lg);
+	min-height: 210px;
+	padding: var(--spacing-md);
+	overflow: hidden;
 }
 .nvd-pricing-card__media img { width: 100%; height: auto; object-fit: contain; }
+.nvd-illus { width: 100%; height: auto; max-height: 220px; display: block; }
+.nvd-illus__grid { opacity: 0.8; }

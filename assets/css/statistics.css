@@ -16,7 +16,7 @@
 	gap: var(--spacing-md);
 	min-width: 0;
 }
-.nvd-stat__icon { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: var(--radius-sm); color: var(--color-primary); background-color: rgba(91, 201, 82, 0.08); border: 1px solid var(--color-border); flex: 0 0 auto; }
+.nvd-stat__icon { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: var(--radius-sm); color: var(--color-primary); background-color: rgba(97, 232, 91, 0.08); border: 1px solid var(--color-border); flex: 0 0 auto; }
 .nvd-stat__icon svg { width: 1.25rem; height: 1.25rem; }
 .nvd-stat__value { font-size: var(--font-size-2xl); font-weight: var(--font-weight-extra); color: var(--color-primary); margin: 0; line-height: 1; }
 .nvd-stat__label { font-size: var(--font-size-sm); color: var(--color-text-muted); margin: var(--spacing-2xs) 0 0; }

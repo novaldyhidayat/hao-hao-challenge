@@ -40,15 +40,15 @@ if ( ( $args['type'] ?? '' ) === 'submit' ) {
 		esc_attr( $classes ),
 		! empty( $args['name'] ) ? ' name="' . esc_attr( $args['name'] ) . '" value="' . esc_attr( (string) ( $args['value'] ?? '' ) ) . '"' : '',
 		$icon_pos === 'left' ? $icon_html : '',
-		esc_html( $label ),
+		'<span class="nvd-button__label">' . esc_html( $label ) . '</span>',
 		$icon_pos === 'right' ? $icon_html : ''
 	);
 	return;
 }
 
-// Link mode.
+// Link mode: never emit a dead '#' link.
 if ( '' === $url ) {
-	$url = '#';
+	return;
 }
 printf(
 	'<a class="%s" href="%s"%s>%s%s%s</a>',

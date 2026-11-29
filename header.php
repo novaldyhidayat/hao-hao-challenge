@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 $nvd_home   = nvd_homepage_id();
 $nvd_header = $nvd_home > 0 ? nvd_meta_array( $nvd_home, 'nvd_header' ) : array();
 $nvd_cta_label   = nvd_row_string( $nvd_header, 'cta_label' );
-$nvd_cta_url     = nvd_row_string( $nvd_header, 'cta_url', '#' );
+$nvd_cta_url     = nvd_row_string( $nvd_header, 'cta_url', '#nvd-quote-form' );
 $nvd_contact_label = nvd_row_string( $nvd_header, 'contact_label', __( 'Contact', 'novaldy-custom' ) );
 $nvd_contact_url   = nvd_row_string( $nvd_header, 'contact_url' );
 ?>
@@ -37,7 +37,7 @@ $nvd_contact_url   = nvd_row_string( $nvd_header, 'contact_url' );
 	<div class="nvd-container nvd-header__inner">
 
 		<div class="nvd-header__brand">
-			<a class="nvd-header__logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home">
+			<a class="nvd-header__logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home" aria-label="<?php echo esc_attr( sprintf( __( '%s home', 'novaldy-custom' ), wp_strip_all_tags( (string) get_bloginfo( 'name' ) ) ) ); ?>">
 				<?php
 				if ( has_custom_logo() ) {
 					the_custom_logo();
@@ -68,7 +68,7 @@ $nvd_contact_url   = nvd_row_string( $nvd_header, 'contact_url' );
 				<a class="nvd-header__contact" href="<?php echo esc_url( $nvd_contact_url ); ?>"
 					aria-label="<?php echo esc_attr( $nvd_contact_label ); ?>"
 					<?php echo nvd_link_attrs( $nvd_contact_url ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built safe. ?>>
-					<?php nvd_icon_out( 'whatsapp' ); ?>
+					<?php nvd_icon_out( 'message' ); ?>
 				</a>
 			<?php endif; ?>
 

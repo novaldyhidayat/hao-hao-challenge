@@ -1,3 +1,5 @@
+> **Status:** Superseded by [RECONSTRUCTION-VERIFICATION.md](RECONSTRUCTION-VERIFICATION.md), which records the current seeded content, browser layout checks, form submission test and final verification evidence.
+
 # Visual Comparison Report
 
 ## Honest scope

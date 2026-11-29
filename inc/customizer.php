@@ -34,15 +34,15 @@ function nvd_customize_register( WP_Customize_Manager $wp_customize ): void {
 	) );
 
 	$color_defaults = array(
-		'nvd_color_background' => array( 'label' => __( 'Main Background', 'novaldy-custom' ), 'default' => '#000000' ),
-		'nvd_color_surface'    => array( 'label' => __( 'Dark Surface', 'novaldy-custom' ), 'default' => '#0C1512' ),
-		'nvd_color_deep'       => array( 'label' => __( 'Deep Green', 'novaldy-custom' ), 'default' => '#1D3427' ),
-		'nvd_color_muted'      => array( 'label' => __( 'Muted Green', 'novaldy-custom' ), 'default' => '#4D9344' ),
-		'nvd_color_primary'    => array( 'label' => __( 'Primary Neon Green', 'novaldy-custom' ), 'default' => '#5BC952' ),
-		'nvd_color_soft'       => array( 'label' => __( 'Soft Green Text', 'novaldy-custom' ), 'default' => '#8EBB8E' ),
-		'nvd_color_border'     => array( 'label' => __( 'Green Border', 'novaldy-custom' ), 'default' => '#183B31' ),
-		'nvd_color_text'       => array( 'label' => __( 'Primary Text', 'novaldy-custom' ), 'default' => '#FFFFFF' ),
-		'nvd_color_cyan'       => array( 'label' => __( 'Cyan Accent', 'novaldy-custom' ), 'default' => '#59AFC0' ),
+		'nvd_color_background' => array( 'label' => __( 'Main Background', 'novaldy-custom' ), 'default' => '#020705' ),
+		'nvd_color_surface'    => array( 'label' => __( 'Dark Surface', 'novaldy-custom' ), 'default' => '#071811' ),
+		'nvd_color_deep'       => array( 'label' => __( 'Deep Green', 'novaldy-custom' ), 'default' => '#123324' ),
+		'nvd_color_muted'      => array( 'label' => __( 'Muted Green', 'novaldy-custom' ), 'default' => '#4d9344' ),
+		'nvd_color_primary'    => array( 'label' => __( 'Primary Neon Green', 'novaldy-custom' ), 'default' => '#61e85b' ),
+		'nvd_color_soft'       => array( 'label' => __( 'Soft Green Text', 'novaldy-custom' ), 'default' => '#9aaea4' ),
+		'nvd_color_border'     => array( 'label' => __( 'Green Border', 'novaldy-custom' ), 'default' => 'rgba(99, 238, 111, 0.18)' ),
+		'nvd_color_text'       => array( 'label' => __( 'Primary Text', 'novaldy-custom' ), 'default' => '#f3f8f5' ),
+		'nvd_color_cyan'       => array( 'label' => __( 'Cyan Accent', 'novaldy-custom' ), 'default' => '#47d9e8' ),
 	);
 
 	foreach ( $color_defaults as $setting => $args ) {
@@ -64,7 +64,7 @@ function nvd_customize_register( WP_Customize_Manager $wp_customize ): void {
 	) );
 
 	$wp_customize->add_setting( 'nvd_container_width', array(
-		'default'           => 1440,
+		'default'           => 1240,
 		'sanitize_callback' => 'absint',
 	) );
 	$wp_customize->add_control( 'nvd_container_width', array(
@@ -107,15 +107,19 @@ function nvd_sanitize_hex_color( $value ): string {
  */
 function nvd_customizer_css(): void {
 	$map = array(
-		'--color-background' => 'nvd_color_background',
-		'--color-surface'    => 'nvd_color_surface',
-		'--color-deep'       => 'nvd_color_deep',
-		'--color-muted'      => 'nvd_color_muted',
-		'--color-primary'    => 'nvd_color_primary',
-		'--color-soft'       => 'nvd_color_soft',
-		'--color-border'     => 'nvd_color_border',
-		'--color-text'       => 'nvd_color_text',
-		'--color-cyan'       => 'nvd_color_cyan',
+		'--color-background'   => 'nvd_color_background',
+		'--color-bg'           => 'nvd_color_background',
+		'--color-surface'      => 'nvd_color_surface',
+		'--color-deep'         => 'nvd_color_deep',
+		'--color-muted'        => 'nvd_color_muted',
+		'--color-primary'      => 'nvd_color_primary',
+		'--color-primary-hover' => 'nvd_color_primary',
+		'--color-soft'         => 'nvd_color_soft',
+		'--color-text-muted'   => 'nvd_color_soft',
+		'--color-border'       => 'nvd_color_border',
+		'--color-text'         => 'nvd_color_text',
+		'--color-cyan'         => 'nvd_color_cyan',
+		'--color-secondary'    => 'nvd_color_cyan',
 	);
 
 	$rules = array();
@@ -126,7 +130,7 @@ function nvd_customizer_css(): void {
 		}
 	}
 
-	$container = get_theme_mod( 'nvd_container_width', 1440 );
+	$container = get_theme_mod( 'nvd_container_width', 1240 );
 	$rules[]   = '--container-width:' . absint( $container ) . 'px';
 
 	$base = get_theme_mod( 'nvd_base_font_size', 16 );
@@ -136,10 +140,9 @@ function nvd_customizer_css(): void {
 		return;
 	}
 
-	// Inline global tokens only; no page content.
-	printf(
-		'<style id="nvd-customizer-tokens">:root{%s}</style>',
-		esc_html( implode( ';', $rules ) )
-	);
+	// Global tokens only (no page content), attached to our token stylesheet
+	// via the WordPress API rather than hand-printed inline CSS in a template.
+	$css = ':root{' . implode( ';', $rules ) . '}';
+	wp_add_inline_style( 'nvd-tokens', $css );
 }
-add_action( 'wp_head', 'nvd_customizer_css', 5 );
+add_action( 'wp_enqueue_scripts', 'nvd_customizer_css', 20 );

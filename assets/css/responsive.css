@@ -19,7 +19,9 @@
 	.nvd-hero__headline { font-size: clamp(2rem, 5vw, 3rem); }
 
 	.nvd-statistics__inner { grid-template-columns: 1fr; gap: var(--spacing-2xl); }
-	.nvd-pricing-card { grid-template-columns: 1fr; }
+	/* Below laptop: pricing cards stack; each card keeps its full composition. */
+	.nvd-pricing__cards { grid-template-columns: minmax(0, 1fr); }
+	.nvd-pricing-card { display: flex; }
 	.nvd-pricing-card__media { min-height: 180px; order: -1; }
 
 	.nvd-footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

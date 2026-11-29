@@ -41,7 +41,7 @@ $total   = count( $items );
 
 		<?php if ( ! empty( $items ) ) : ?>
 			<div class="nvd-carousel" data-nvd-carousel data-visible="<?php echo esc_attr( (string) $visible ); ?>">
-				<ul class="nvd-carousel__track" data-nvd-track tabindex="0" role="list">
+				<ul class="nvd-carousel__track" data-nvd-track tabindex="0" role="list" aria-label="<?php esc_attr_e( 'Project carousel — use the left and right arrow keys to browse', 'novaldy-custom' ); ?>">
 					<?php foreach ( $items as $item ) :
 						if ( ! is_array( $item ) ) { continue; }
 						echo '<li class="nvd-carousel__slide" role="listitem">';
@@ -49,6 +49,7 @@ $total   = count( $items );
 							'image_id'     => absint( $item['image'] ?? 0 ),
 							'title'        => nvd_row_string( $item, 'title' ),
 							'description'  => nvd_row_string( $item, 'description' ),
+						'category'     => nvd_row_string( $item, 'category' ),
 							'metric_label' => nvd_row_string( $item, 'metric_label' ),
 							'metric_value' => nvd_row_string( $item, 'metric_value' ),
 							'url'          => nvd_row_string( $item, 'url' ),

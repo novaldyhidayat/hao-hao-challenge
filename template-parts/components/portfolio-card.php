@@ -16,6 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 $image   = absint( $args['image_id'] ?? 0 );
 $title   = isset( $args['title'] ) ? (string) $args['title'] : '';
 $desc    = isset( $args['description'] ) ? (string) $args['description'] : '';
+$category = isset( $args['category'] ) ? (string) $args['category'] : '';
 $mlabel  = isset( $args['metric_label'] ) ? (string) $args['metric_label'] : '';
 $mvalue  = isset( $args['metric_value'] ) ? (string) $args['metric_value'] : '';
 $url     = isset( $args['url'] ) ? (string) $args['url'] : '';
@@ -39,6 +40,7 @@ $tag      = $has_link ? 'a' : 'article';
 		?>
 	</div>
 	<div class="nvd-portfolio-card__body">
+		<?php if ( '' !== $category ) : ?><p class="nvd-portfolio-card__category"><?php echo esc_html( $category ); ?></p><?php endif; ?>
 		<?php if ( '' !== $title ) : ?><h3 class="nvd-portfolio-card__title"><?php echo esc_html( $title ); ?></h3><?php endif; ?>
 		<?php if ( '' !== $desc ) : ?><p class="nvd-portfolio-card__text"><?php echo esc_html( $desc ); ?></p><?php endif; ?>
 		<?php if ( '' !== $mvalue || '' !== $mlabel ) : ?>

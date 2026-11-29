@@ -50,25 +50,14 @@
 	color: var(--color-primary);
 	border-color: var(--color-primary);
 }
-.nvd-button--ghost:hover { background-color: rgba(91, 201, 82, 0.1); }
+.nvd-button--ghost:hover { background-color: rgba(97, 232, 91, 0.10); }
 
 .nvd-button[disabled], .nvd-button:disabled { opacity: 0.5; cursor: not-allowed; }
 .nvd-button__icon { width: 1em; height: 1em; }
 
-/* Feature card (service / process / benefit / security base) */
-.nvd-card.nvd-feature-card {
-	background-color: var(--color-surface);
-	border: var(--border-width) solid var(--color-border);
-	border-radius: var(--radius-md);
-	padding: var(--spacing-lg);
-	position: relative;
-	display: flex;
-	flex-direction: column;
-	gap: var(--spacing-sm);
-	min-width: 0;
-	transition: border-color 0.15s ease, background-color 0.15s ease;
-}
-.nvd-feature-card:hover { border-color: var(--color-border-strong); }
+/* Feature card: composition only. Surface/border/radius/padding come from
+   the shared .nvd-card base in layout.css. */
+.nvd-feature-card { position: relative; }
 
 .nvd-feature-card__icon {
 	display: inline-flex;
@@ -78,7 +67,7 @@
 	height: 2.25rem;
 	border-radius: var(--radius-sm);
 	color: var(--color-primary);
-	background-color: rgba(91, 201, 82, 0.08);
+	background-color: rgba(97, 232, 91, 0.08);
 	border: var(--border-width) solid var(--color-border);
 	flex: 0 0 auto;
 }

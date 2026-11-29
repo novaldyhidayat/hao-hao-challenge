@@ -31,6 +31,10 @@ function nvd_component( string $name, array $args = array() ): void {
  * via <mark> (and em/strong/span). Everything else is stripped.
  */
 function nvd_kses_headline( string $html ): string {
+	// Defensively drop script/style elements (incl. contents) before kses.
+	$html = (string) preg_replace( '#<(script|style)\b[^>]*>.*?</\1>#is', '', $html );
+	$html = (string) preg_replace( '#<(script|style)\b[^>]*/?>#is', '', $html );
+
 	return wp_kses(
 		$html,
 		array(
@@ -156,6 +160,19 @@ function nvd_icon_paths(): array {
 		'menu'         => '<path d="M3 6h18M3 12h18M3 18h18"/>',
 		'plus'         => '<path d="M12 5v14M5 12h14"/>',
 		'package'      => '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/>',
+		// Consistent monoline system for the landing page card/UI set.
+		'browser'      => '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/><path d="M7 13h4M7 16h8"/>',
+		'app-window'   => '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 13h3v3H8zM14 13h3M14 16h3"/>',
+		'store'        => '<path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6a3 3 0 0 1-5 2 3 3 0 0 1-4 0 3 3 0 0 1-4 0 3 3 0 0 1-5-2z"/><path d="M10 20v-5h4v5"/>',
+		'workflow'     => '<rect x="2" y="4" width="6" height="5" rx="1"/><rect x="16" y="4" width="6" height="5" rx="1"/><rect x="9" y="16" width="6" height="5" rx="1"/><path d="M8 6.5h8M5 9v4h7v3M19 9v7h-4"/>',
+		'devices'      => '<rect x="2" y="5" width="14" height="10" rx="1"/><path d="M6 19h6M9 15v4"/><rect x="16" y="9" width="6" height="12" rx="1"/><path d="M18 18h2"/>',
+		'files'        => '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h4M9 12h6M9 16h6"/>',
+		'tools'        => '<path d="M14 6a4 4 0 0 0 5 5l-8 8-5-5 8-8z"/><path d="M4 20l3-3M17 3l4 4"/>',
+		'compass'      => '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5 5-2z"/>',
+		'fingerprint'  => '<path d="M12 11a3 3 0 0 1 3 3c0 3-.5 5-1.5 7"/><path d="M9 14a3 3 0 0 1 6 0"/><path d="M6.5 9a7 7 0 0 1 11 0"/><path d="M4 6.5A10 10 0 0 1 20 6.5"/><path d="M12 4v4"/>',
+		'activity'     => '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+		'shield-link'  => '<path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5l8-3z"/><path d="M10 11a2.5 2.5 0 0 1 4 2M14 13a2.5 2.5 0 0 1-4 2"/>',
+		'card-shield'  => '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h3"/><path d="M15 12l3 1.5v2c0 1.5-1.2 2.7-3 3.5-1.8-.8-3-2-3-3.5v-2l3-1.5z"/>',
 	);
 }
 
@@ -175,8 +192,8 @@ function nvd_render_link_list( array $rows, string $class ): void {
 			continue;
 		}
 		$label = nvd_row_string( $row, 'label' );
-		$url   = nvd_row_string( $row, 'url', '#' );
-		if ( '' === $label ) {
+		$url   = nvd_row_string( $row, 'url' );
+		if ( '' === $label || '' === $url ) {
 			continue;
 		}
 		printf(

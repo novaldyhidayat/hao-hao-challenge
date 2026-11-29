@@ -37,7 +37,7 @@ function nvd_image( int $attachment_id, string $size, string $alt = '', array $a
 /**
  * Safe URL output for links.
  */
-function nvd_url( string $url, string $fallback = '#' ): string {
+function nvd_url( string $url, string $fallback = '' ): string {
 	$url = trim( $url );
 	if ( '' === $url ) {
 		return $fallback;

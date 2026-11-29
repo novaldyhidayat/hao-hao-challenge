@@ -45,10 +45,11 @@ function nvd_section_schemas(): array {
 			'title'  => __( 'Section 2 — Hero + Free Quote', 'novaldy-custom' ),
 			'fields' => array(
 				array( 'name' => 'eyebrow', 'label' => __( 'Eyebrow', 'novaldy-custom' ), 'type' => 'text' ),
-				array( 'name' => 'headline', 'label' => __( 'Headline (wrap green words in <mark>&hellip;</mark>)', 'novaldy-custom' ), 'type' => 'headline', 'default' => 'WE BUILD, SHIP AND GROW YOUR DIGITAL BUSINESS' ),
+				array( 'name' => 'headline', 'label' => __( 'Headline (green: <mark>word</mark>, cyan: <span class="nvd-accent-cyan">word</span>)', 'novaldy-custom' ), 'type' => 'headline', 'default' => 'WE <mark>BUILD</mark>, <span class="nvd-accent-cyan">SHIP</span> AND<br><mark>GROW</mark> YOUR DIGITAL<br>BUSINESS' ),
 				array( 'name' => 'description', 'label' => __( 'Intro description', 'novaldy-custom' ), 'type' => 'textarea' ),
 				array( 'name' => 'benefits', 'label' => __( 'Benefit statements (3)', 'novaldy-custom' ), 'type' => 'repeater', 'item_fields' => array(
 					array( 'name' => 'text', 'label' => __( 'Text', 'novaldy-custom' ), 'type' => 'text' ),
+					$icon_field,
 				) ),
 				array( 'name' => 'primary_cta_label', 'label' => __( 'Primary CTA label', 'novaldy-custom' ), 'type' => 'text' ),
 				array( 'name' => 'primary_cta_url', 'label' => __( 'Primary CTA URL', 'novaldy-custom' ), 'type' => 'url' ),
@@ -57,18 +58,28 @@ function nvd_section_schemas(): array {
 				// Quote form (fully editable labels/options).
 				array( 'name' => 'form_heading', 'label' => __( 'Form heading', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Get Your Free Quote' ),
 				array( 'name' => 'form_description', 'label' => __( 'Form supporting description', 'novaldy-custom' ), 'type' => 'textarea' ),
-				array( 'name' => 'form_name_label', 'label' => __( 'Name field label', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Name' ),
+				array( 'name' => 'form_name_label', 'label' => __( 'Name field label', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Full Name' ),
 				array( 'name' => 'form_name_placeholder', 'label' => __( 'Name placeholder', 'novaldy-custom' ), 'type' => 'text' ),
-				array( 'name' => 'form_email_label', 'label' => __( 'Email field label', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Email' ),
+				array( 'name' => 'form_email_label', 'label' => __( 'Email field label', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Email Address' ),
 				array( 'name' => 'form_email_placeholder', 'label' => __( 'Email placeholder', 'novaldy-custom' ), 'type' => 'text' ),
-				array( 'name' => 'form_project_label', 'label' => __( 'Project type label', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Project type' ),
+				array( 'name' => 'form_phone_label', 'label' => __( 'Phone or WhatsApp label', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Phone or WhatsApp' ),
+				array( 'name' => 'form_phone_placeholder', 'label' => __( 'Phone placeholder', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Your preferred contact number' ),
+				array( 'name' => 'form_project_label', 'label' => __( 'What do you need label', 'novaldy-custom' ), 'type' => 'text', 'default' => 'What Do You Need?' ),
 				array( 'name' => 'form_project_options', 'label' => __( 'Project type options', 'novaldy-custom' ), 'type' => 'repeater', 'item_fields' => array(
 					array( 'name' => 'label', 'label' => __( 'Option label', 'novaldy-custom' ), 'type' => 'text' ),
 					array( 'name' => 'value', 'label' => __( 'Option value', 'novaldy-custom' ), 'type' => 'text' ),
 				) ),
-				array( 'name' => 'form_message_label', 'label' => __( 'Message field label', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Message' ),
+				array( 'name' => 'form_budget_label', 'label' => __( 'Estimated budget label', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Estimated Budget' ),
+				array( 'name' => 'form_budget_placeholder', 'label' => __( 'Budget placeholder', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Select…' ),
+				array( 'name' => 'form_budget_options', 'label' => __( 'Budget range options (editable; not fixed pricing)', 'novaldy-custom' ), 'type' => 'repeater', 'item_fields' => array(
+					array( 'name' => 'label', 'label' => __( 'Option label', 'novaldy-custom' ), 'type' => 'text' ),
+					array( 'name' => 'value', 'label' => __( 'Option value', 'novaldy-custom' ), 'type' => 'text' ),
+				) ),
+				array( 'name' => 'form_message_label', 'label' => __( 'Project details label', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Project Details' ),
 				array( 'name' => 'form_message_placeholder', 'label' => __( 'Message placeholder', 'novaldy-custom' ), 'type' => 'text' ),
-				array( 'name' => 'form_submit_label', 'label' => __( 'Submit button label', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Get My Free Quote' ),
+				array( 'name' => 'form_submit_label', 'label' => __( 'Submit button label', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Send Project Request' ),
+				array( 'name' => 'form_name_required_message', 'label' => __( 'Name required message', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Please enter your name.' ),
+				array( 'name' => 'form_email_invalid_message', 'label' => __( 'Email invalid message', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Please enter a valid email address.' ),
 				array( 'name' => 'form_privacy', 'label' => __( 'Privacy / security note', 'novaldy-custom' ), 'type' => 'textarea' ),
 			),
 		),
@@ -132,7 +143,13 @@ function nvd_section_schemas(): array {
 					array( 'name' => 'price', 'label' => __( 'Price', 'novaldy-custom' ), 'type' => 'text' ),
 					array( 'name' => 'billing', 'label' => __( 'Billing description', 'novaldy-custom' ), 'type' => 'text' ),
 					array( 'name' => 'note', 'label' => __( 'Note / tag', 'novaldy-custom' ), 'type' => 'text' ),
-					array( 'name' => 'image', 'label' => __( 'Decorative product/technology illustration', 'novaldy-custom' ), 'type' => 'image' ),
+					array( 'name' => 'description', 'label' => __( 'Package description', 'novaldy-custom' ), 'type' => 'textarea' ),
+					array( 'name' => 'image', 'label' => __( 'Optional illustration image (used when no SVG illustration is selected)', 'novaldy-custom' ), 'type' => 'image' ),
+					array( 'name' => 'illustration', 'label' => __( 'Original SVG illustration', 'novaldy-custom' ), 'type' => 'select', 'choices' => array(
+						''       => __( 'None', 'novaldy-custom' ),
+						'layers' => __( 'Layered digital stack', 'novaldy-custom' ),
+						'growth' => __( 'Ascending growth chart', 'novaldy-custom' ),
+					) ),
 					array( 'name' => 'features', 'label' => __( 'Feature checklist', 'novaldy-custom' ), 'type' => 'repeater', 'item_fields' => array(
 						array( 'name' => 'text', 'label' => __( 'Feature', 'novaldy-custom' ), 'type' => 'text' ),
 					) ),
@@ -153,6 +170,7 @@ function nvd_section_schemas(): array {
 				array( 'name' => 'items', 'label' => __( 'Project cards', 'novaldy-custom' ), 'type' => 'repeater', 'item_fields' => array(
 					array( 'name' => 'image', 'label' => __( 'Project thumbnail (Media Library)', 'novaldy-custom' ), 'type' => 'image' ),
 					array( 'name' => 'title', 'label' => __( 'Project title', 'novaldy-custom' ), 'type' => 'text' ),
+					array( 'name' => 'category', 'label' => __( 'Category', 'novaldy-custom' ), 'type' => 'text' ),
 					array( 'name' => 'description', 'label' => __( 'Short description', 'novaldy-custom' ), 'type' => 'textarea' ),
 					array( 'name' => 'metric_label', 'label' => __( 'Result label', 'novaldy-custom' ), 'type' => 'text' ),
 					array( 'name' => 'metric_value', 'label' => __( 'Result value', 'novaldy-custom' ), 'type' => 'text' ),
@@ -429,7 +447,12 @@ function nvd_render_repeater_row( array $item_fields, array $row, string $input_
 	$prefix = $input_name . '[' . $i . ']';
 	echo '<div class="nvd-repeater__row">';
 	nvd_render_fields( $item_fields, $row, $prefix, is_numeric( $i ) ? (int) $i : -1, true );
-	echo '<button type="button" class="button-link nvd-repeater__remove">' . esc_html__( 'Remove', 'novaldy-custom' ) . '</button>';
+	echo '<div class="nvd-repeater__controls">';
+	// Reorder controls (no drag-and-drop). Keyboard-accessible buttons.
+	echo '<button type="button" class="button-link nvd-repeater__move-up" aria-label="' . esc_attr__( 'Move up', 'novaldy-custom' ) . '" aria-keyshortcuts="Alt+ArrowUp" title="' . esc_attr__( 'Move up', 'novaldy-custom' ) . '">' . esc_html__( '↑', 'novaldy-custom' ) . '</button>';
+	echo '<button type="button" class="button-link nvd-repeater__move-down" aria-label="' . esc_attr__( 'Move down', 'novaldy-custom' ) . '" aria-keyshortcuts="Alt+ArrowDown" title="' . esc_attr__( 'Move down', 'novaldy-custom' ) . '">' . esc_html__( '↓', 'novaldy-custom' ) . '</button>';
+	echo '<button type="button" class="button-link nvd-repeater__remove" aria-label="' . esc_attr__( 'Remove', 'novaldy-custom' ) . '">' . esc_html__( 'Remove', 'novaldy-custom' ) . '</button>';
+	echo '</div>';
 	echo '</div>';
 }
 
@@ -497,6 +520,12 @@ function nvd_sanitize_fields( array $fields, array $input ): array {
 					// An unset image (0) does not count as meaningful content.
 					if ( 'image' === $k ) {
 						return absint( $v ) > 0;
+					}
+					// Fields that only carry presentation/defaults do not by
+					// themselves make a row non-empty (an added blank row has
+					// e.g. icon='check'); require real content somewhere.
+					if ( in_array( $k, array( 'icon', 'type' ), true ) ) {
+						return false;
 					}
 					return '' !== (string) $v && null !== $v;
 				}, ARRAY_FILTER_USE_BOTH );

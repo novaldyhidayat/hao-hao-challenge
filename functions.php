@@ -30,5 +30,7 @@ require_once NVD_THEME_DIR . '/inc/render.php';
 require_once NVD_THEME_DIR . '/inc/meta-boxes.php';
 // Quote form processing (nonce, validation, sanitization, storage, notification).
 require_once NVD_THEME_DIR . '/inc/form.php';
+// Machine-readable homepage data (JSON-LD).
+require_once NVD_THEME_DIR . '/inc/structured-data.php';
 // Misc helpers.
 require_once NVD_THEME_DIR . '/inc/helpers.php';

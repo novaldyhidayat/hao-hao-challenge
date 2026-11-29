@@ -1,7 +1,11 @@
 /** Reset + base typography. */
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+html {
+	-webkit-text-size-adjust: 100%;
+	scroll-padding-top: var(--header-offset);
+	scrollbar-gutter: stable;
+}
 @media (prefers-reduced-motion: reduce) {
 	html { scroll-behavior: auto; }
 	*, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
@@ -17,8 +21,18 @@ body {
 	background-color: var(--color-background);
 	-webkit-font-smoothing: antialiased;
 	text-rendering: optimizeLegibility;
+	/* `clip` keeps <html> the only scroll root; `hidden` is the fallback. */
 	overflow-x: hidden;
+	overflow-x: clip;
+	overflow-wrap: break-word;
 }
+
+/* Grid/flex children must be allowed to shrink below their intrinsic width. */
+.nvd-grid > *,
+.nvd-pricing__cards > *,
+.nvd-statistics__inner > *,
+.nvd-footer__grid > *,
+.nvd-carousel__slide > * { min-width: 0; }
 
 img, svg, video { max-width: 100%; height: auto; display: block; }
 img { border-style: none; }
@@ -56,6 +70,9 @@ mark {
 }
 .nvd-section-heading__title mark,
 .nvd-hero__headline mark { color: var(--color-primary); }
+
+/* Secondary accent inside editable headings. */
+.nvd-accent-cyan { color: var(--color-secondary); }
 
 strong { font-weight: var(--font-weight-bold); }
 
@@ -102,3 +119,16 @@ strong { font-weight: var(--font-weight-bold); }
 }
 
 .nvd-icon { display: inline-block; vertical-align: middle; }
+
+/* Accessible text that is visually absent (compact logo wordmark). */
+.nvd-visually-hidden {
+	position: absolute !important;
+	width: 1px !important;
+	height: 1px !important;
+	padding: 0 !important;
+	margin: -1px !important;
+	overflow: hidden !important;
+	clip: rect(0, 0, 0, 0) !important;
+	white-space: nowrap !important;
+	border: 0 !important;
+}

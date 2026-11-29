@@ -1,8 +1,24 @@
 /** Section-specific composition. */
 .nvd-section--services { background-color: var(--color-background); }
 .nvd-section--process { background-color: var(--color-surface); }
-.nvd-section--advantages .nvd-advantages__panel { margin-top: var(--spacing-xl); }
-.nvd-advantages__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.nvd-benefit-card { border-color: var(--color-border); }
+
+/* Benefits: one shared panel; 1px background gaps form the cell dividers. */
+.nvd-section--advantages .nvd-advantages__panel {
+	margin-top: var(--spacing-xl);
+	padding: 1px;
+	overflow: hidden;
+	background-color: var(--color-border);
+	border-color: var(--color-border);
+}
+.nvd-advantages__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; }
+.nvd-advantages__panel .nvd-benefit-card {
+	background-color: var(--color-surface);
+	border: 0;
+	border-radius: 0;
+	padding: var(--spacing-xl);
+}
+.nvd-advantages__panel .nvd-benefit-card:hover,
+.nvd-advantages__panel .nvd-benefit-card:focus-within { background-color: var(--color-surface-soft); }
+
 .nvd-section--security { background-color: var(--color-surface); }
 .nvd-security-card { border-color: var(--color-border); }

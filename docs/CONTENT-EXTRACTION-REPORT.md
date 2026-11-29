@@ -1,3 +1,5 @@
+> **Status:** Superseded by [RECONSTRUCTION-VERIFICATION.md](RECONSTRUCTION-VERIFICATION.md), which records the current seeded content, browser layout checks, form submission test and final verification evidence.
+
 # Content Extraction Report
 
 ## ⚠️ Critical caveat about this report
@@ -21,6 +23,39 @@ other factual content" is honored by shipping no invented copy.
 Please re-run this extraction against the real screenshot and fill in the
 editable fields on **Dashboard > Pages > Homepage**. This document is structured
 so a human can verify each row.
+
+---
+
+## Update: reference screenshot now present (still cannot be viewed)
+
+A reference image **now exists** at
+`app/public/wp-content/themes/novaldy-custom/docs/original-reference.png`
+(**2548x6720 PNG**). The requested path `docs/reference/original-reference.png`
+does not exist. **However, this model cannot view images** (`read` -> "model
+does not support image input"), so **pixel-level classification is still not
+possible**. 
+
+What changed with the reference present (all **measured programmatically**,
+not eye-read):
+
+- **Palette confirmed:** black base; ~#0C1512 dark surface; #5BC952 primary;
+  #59AFC0 cyan; green borders. Matches provided palette + my tokens.
+- **OCR (low confidence, NOT treated as fact):**
+  - Headings match task (e.g. "End-to-end builds, not just design files",
+    "From first message to live site!", "Built for businesses that need
+    results, not just a website", "Pick a package, or tell us what you need",
+    "Your data and payments are handled properly", "Sites we've built
+    consistently rank, convert, and hold up under real traffic").
+  - Pricing hint **`$839`** + **`$1,999`** (vs task ~`$890`/`$1,999`
+    *unverified*). **Conflict -> NOT seeded.**
+  - Stat hint **`156%`** (vs task `+156%` *unverified*); `#1`, `41`, `12`
+    unclear. **NOT seeded.**
+- **Green-highlighted words, exact inner copy, exact icons, logo, project
+  images, exact spacing: still NOT reliably extractable** (OCR noisy + no
+  vision). Remain editable + empty; nothing invented.
+
+Pricing row note refined: task said ~$890; OCR suggests $839; **both
+unverified -> empty**.
 
 ---
 
@@ -125,7 +160,7 @@ repeater. **Nothing is decorative** — the form is fully functional.
 | Small supplementary CTA panel on right | CONFIRMED (task); **content UNREADABLE** | empty |
 | **Two** large horizontal pricing cards | CONFIRMED count = 2 | empty rows |
 | Decorative product/technology illustration | CONFIRMED (task); **image UNREADABLE** | empty; Media Library; graceful if none |
-| **Price ~$890 (card 1)** | **PARTIALLY READABLE / UNVERIFIED** | task says "appears to show… verify… not exact"; **NOT seeded as fact** |
+| **Price card 1** (~$890 task / **$839 OCR**) | **PARTIALLY READABLE / UNVERIFIED** | conflict; **NOT seeded as fact** |
 | **Price ~$1,999 (card 2)** | **PARTIALLY READABLE / UNVERIFIED** | task says "appears to show… verify… not exact"; **NOT seeded as fact** |
 | Billing description | UNREADABLE | empty |
 | Feature checklist | CONFIRMED structure; **features UNREADABLE; none invented** | empty nested repeater |

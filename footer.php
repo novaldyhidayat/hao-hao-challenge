@@ -21,6 +21,18 @@ $nvd_useful_heading     = nvd_row_string( $nvd_footer, 'useful_links_heading', _
 $nvd_contact_heading    = nvd_row_string( $nvd_footer, 'contact_heading', __( 'Contact', 'novaldy-custom' ) );
 $nvd_copyright          = nvd_row_string( $nvd_footer, 'copyright' );
 $nvd_contact            = isset( $nvd_footer['contact'] ) && is_array( $nvd_footer['contact'] ) ? $nvd_footer['contact'] : array();
+
+// Fall back to the site's configured admin email — never invent contact data.
+if ( empty( $nvd_contact ) ) {
+	$nvd_admin_email = (string) get_option( 'admin_email' );
+	if ( is_email( $nvd_admin_email ) ) {
+		$nvd_contact = array( array(
+			'type'  => 'mail',
+			'value' => $nvd_admin_email,
+			'url'   => 'mailto:' . $nvd_admin_email,
+		) );
+	}
+}
 $nvd_social             = isset( $nvd_footer['social'] ) && is_array( $nvd_footer['social'] ) ? $nvd_footer['social'] : array();
 $nvd_legal_links        = isset( $nvd_footer['legal_links'] ) && is_array( $nvd_footer['legal_links'] ) ? $nvd_footer['legal_links'] : array();
 $nvd_footer_quick_meta  = isset( $nvd_footer['quick_links'] ) && is_array( $nvd_footer['quick_links'] ) ? $nvd_footer['quick_links'] : array();
@@ -34,7 +46,7 @@ $nvd_footer_useful_meta = isset( $nvd_footer['useful_links'] ) && is_array( $nvd
 		<div class="nvd-footer__grid">
 
 			<div class="nvd-footer__col nvd-footer__col--brand">
-				<a class="nvd-footer__logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home">
+				<a class="nvd-footer__logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home" aria-label="<?php echo esc_attr( sprintf( __( '%s home', 'novaldy-custom' ), wp_strip_all_tags( (string) get_bloginfo( 'name' ) ) ) ); ?>">
 					<?php
 					if ( has_custom_logo() ) {
 						the_custom_logo();

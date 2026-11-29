@@ -41,6 +41,38 @@ function nvd_project_type_options(): array {
 }
 
 /**
+ * Allowed budget ranges, sourced from Homepage meta (editable). No hardcoded list.
+ *
+ * @return array<string,string> value => label
+ */
+function nvd_budget_options(): array {
+	$home = nvd_homepage_id();
+	$hero = $home > 0 ? nvd_meta_array( $home, 'nvd_hero' ) : array();
+	$rows = isset( $hero['form_budget_options'] ) && is_array( $hero['form_budget_options'] ) ? $hero['form_budget_options'] : array();
+
+	$options = array();
+	foreach ( $rows as $row ) {
+		if ( ! is_array( $row ) ) { continue; }
+		$label = nvd_row_string( $row, 'label' );
+		$value = nvd_row_string( $row, 'value', $label );
+		if ( '' === $label && '' === $value ) { continue; }
+		$options[ $value ] = $label;
+	}
+	return $options;
+}
+
+/**
+ * Whether a budget value is allowed. Empty always allowed; no list -> allow sanitized.
+ *
+ * @param array<string,string> $allowed Editable allowed list.
+ */
+function nvd_is_allowed_budget( string $budget, array $allowed ): bool {
+	if ( '' === $budget ) { return true; }
+	if ( empty( $allowed ) ) { return true; }
+	return array_key_exists( $budget, $allowed );
+}
+
+/**
  * Handle quote submission for logged-in and guests.
  */
 function nvd_handle_quote_submission(): void {
@@ -58,25 +90,18 @@ function nvd_handle_quote_submission(): void {
 	$name    = isset( $_POST['nvd_name'] ) ? sanitize_text_field( wp_unslash( $_POST['nvd_name'] ) ) : '';
 	$email   = isset( $_POST['nvd_email'] ) ? sanitize_email( wp_unslash( $_POST['nvd_email'] ) ) : '';
 	$project = isset( $_POST['nvd_project'] ) ? sanitize_text_field( wp_unslash( $_POST['nvd_project'] ) ) : '';
+	$phone   = isset( $_POST['nvd_phone'] ) ? sanitize_text_field( wp_unslash( $_POST['nvd_phone'] ) ) : '';
+	$budget  = isset( $_POST['nvd_budget'] ) ? sanitize_text_field( wp_unslash( $_POST['nvd_budget'] ) ) : '';
 	$message = isset( $_POST['nvd_message'] ) ? sanitize_textarea_field( wp_unslash( $_POST['nvd_message'] ) ) : '';
 
-	// Validate.
-	$errors = array();
-	if ( '' === $name ) {
-		$errors[] = 'name';
-	}
-	if ( '' === $email || ! is_email( $email ) ) {
-		$errors[] = 'email';
-	}
-
-	// Validate project type against editable allowed list (empty allowed).
+	// Validate (pure, testable).
 	$allowed = nvd_project_type_options();
-	if ( '' !== $project && ! empty( $allowed ) && ! array_key_exists( $project, $allowed ) ) {
-		$errors[] = 'project';
-	}
-
+	$errors  = nvd_validate_quote( $name, $email, $project, $allowed, $phone );
+	// Budget range validated against editable list (optional).
+	$allowed_budget = nvd_budget_options();
+	if ( ! nvd_is_allowed_budget( $budget, $allowed_budget ) ) { $errors[] = 'budget'; }
 	if ( ! empty( $errors ) ) {
-		nvd_quote_redirect( 'error', 'invalid' );
+		nvd_quote_redirect( 'error', in_array( 'phone', $errors, true ) ? 'phone' : 'invalid' );
 	}
 
 	// Store as a Quote Request.
@@ -95,12 +120,14 @@ function nvd_handle_quote_submission(): void {
 		update_post_meta( $post_id, 'nvd_quote_name', $name );
 		update_post_meta( $post_id, 'nvd_quote_email', $email );
 		update_post_meta( $post_id, 'nvd_quote_project', $project_label );
+		update_post_meta( $post_id, 'nvd_quote_phone', $phone );
+		update_post_meta( $post_id, 'nvd_quote_budget', $budget );
 		update_post_meta( $post_id, 'nvd_quote_message', $message );
 		update_post_meta( $post_id, 'nvd_quote_submitted_at', current_time( 'mysql' ) );
 		update_post_meta( $post_id, 'nvd_quote_source_url', nvd_quote_redirect_target() );
 	}
 
-	nvd_quote_notify_admin( $name, $email, $project_label, $message );
+	nvd_quote_notify_admin( $name, $email, $project_label, $message, $phone, $budget );
 
 	nvd_quote_redirect( 'success' );
 }
@@ -108,9 +135,63 @@ add_action( 'admin_post_' . NVD_QUOTE_ACTION, 'nvd_handle_quote_submission' );
 add_action( 'admin_post_nopriv_' . NVD_QUOTE_ACTION, 'nvd_handle_quote_submission' );
 
 /**
+ * Pure quote validation. Returns list of invalid field keys.
+ *
+ * @param string                $name    Submitted name.
+ * @param string                $email   Submitted email.
+ * @param string                $project Submitted project type value.
+ * @param array<string,string>  $allowed Allowed project values (editable).
+ * @param string                $phone   Optional phone / WhatsApp number.
+ * @return string[] Invalid field keys (subset of name|email|project|phone).
+ */
+function nvd_validate_quote( string $name, string $email, string $project, array $allowed, string $phone = '' ): array {
+	$errors = array();
+	if ( '' === trim( $name ) ) {
+		$errors[] = 'name';
+	}
+	if ( '' === trim( $email ) || ! is_email( $email ) ) {
+		$errors[] = 'email';
+	}
+	if ( ! nvd_is_allowed_project( $project, $allowed ) ) {
+		$errors[] = 'project';
+	}
+	if ( '' !== $phone && ! nvd_is_valid_phone( $phone ) ) {
+		$errors[] = 'phone';
+	}
+	return $errors;
+}
+
+/**
+ * Lightweight phone validation: digits with common separators, 7–20 digits.
+ */
+function nvd_is_valid_phone( string $phone ): bool {
+	if ( 1 !== preg_match( '/^[0-9+()\s.-]+$/', $phone ) ) {
+		return false;
+	}
+	$digits = preg_replace( '/[^0-9]/', '', $phone );
+	return null !== $digits && strlen( $digits ) >= 7 && strlen( $digits ) <= 20;
+}
+
+/**
+ * Whether a project value is allowed. Empty value always allowed (optional).
+ *
+ * @param array<string,string> $allowed Editable allowed list.
+ */
+function nvd_is_allowed_project( string $project, array $allowed ): bool {
+	if ( '' === $project ) {
+		return true;
+	}
+	// If no list configured, accept anything sanitized (nothing invented).
+	if ( empty( $allowed ) ) {
+		return true;
+	}
+	return array_key_exists( $project, $allowed );
+}
+
+/**
  * Send admin notification. Never invents a sender address.
  */
-function nvd_quote_notify_admin( string $name, string $email, string $project, string $message ): void {
+function nvd_quote_notify_admin( string $name, string $email, string $project, string $message, string $phone = '', string $budget = '' ): void {
 	$to = (string) get_option( 'admin_email' );
 	if ( '' === $to || ! is_email( $to ) ) {
 		return;
@@ -122,6 +203,10 @@ function nvd_quote_notify_admin( string $name, string $email, string $project, s
 	$body  = __( 'A new free quote request was submitted.', 'novaldy-custom' ) . "\n\n";
 	$body .= __( 'Name:', 'novaldy-custom' ) . ' ' . $name . "\n";
 	$body .= __( 'Email:', 'novaldy-custom' ) . ' ' . $email . "\n";
+	if ( '' !== $phone ) {
+		$body .= __( 'Phone / WhatsApp:', 'novaldy-custom' ) . ' ' . $phone . "\n";
+	}
+	$body .= __( 'Budget:', 'novaldy-custom' ) . ' ' . ( '' !== $budget ? $budget : '-' ) . "\n";
 	$body .= __( 'Project type:', 'novaldy-custom' ) . ' ' . $project . "\n\n";
 	$body .= __( 'Message:', 'novaldy-custom' ) . "\n" . $message . "\n";
 
