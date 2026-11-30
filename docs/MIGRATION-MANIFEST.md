@@ -6,6 +6,12 @@ operations. No credentials are included.
 
 ## 1. Preconditions
 
+- The externally distributed WordPress evaluator credential is a compatibility
+  contract for the technical test. It must never be rotated, regenerated,
+  replaced, or stored in CI/CD as part of hardening or migration. Only an
+  explicit, separate authorization may change it. VPS, database, and CI deploy
+  keys are the only credential categories eligible for rotation.
+
 - WordPress front page is a Page and `page_on_front` points to **Homepage**.
 - Active theme is `novaldy-custom`; no plugins are required.
 - Menu locations exist: `primary`, `footer-quick`, `footer-useful`,
@@ -80,6 +86,8 @@ reporting failure.
 - Content-only issue: restore the front-page meta export and menu assignments.
 - Never roll back core, plugins, uploads, DNS, TLS, web-server, PHP, or database
   engine configuration as part of a theme deployment.
+- Never change or rotate the externally distributed evaluator username,
+  password, or Administrator role during rollback or recovery.
 
 ## 7. Post-migration checks
 

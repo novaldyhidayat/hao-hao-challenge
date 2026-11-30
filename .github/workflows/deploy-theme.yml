@@ -1,5 +1,8 @@
 name: Validate and deploy theme
 
+# The externally distributed WordPress evaluator credential is not stored here,
+# not used for deployment, and not used for CI smoke tests. It is never rotated
+# by this workflow.
 on:
   pull_request:
   push:

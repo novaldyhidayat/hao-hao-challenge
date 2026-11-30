@@ -22,8 +22,11 @@ maintenance document, not a secret store and not a public-facing page.
 ## What changed in this pass
 
 1. Deployment credentials were relocated outside the theme, `wp-content`, the
-   document root, and public backups. Exposed credential categories were
-   rotated; no values are stored in this repository.
+   document root, and public backups. Exposed deployment/database credentials
+   were rotated; no values are stored in this repository. The WordPress
+   evaluator credential is an externally distributed technical-test contract:
+   it is excluded from any rotation procedure unless explicitly authorized,
+   and it is never stored in or used by GitHub Actions.
 2. The shared logo component now prefers a configured WordPress custom logo and
    falls back to the original inline SVG plus site name.
 3. Footer link groups are menu-authoritative. Homepage link repeaters are used
@@ -60,6 +63,8 @@ maintenance document, not a secret store and not a public-facing page.
 - Syntax: `php -l` on all PHP files and `node --check` on all JS files
 - JSON: `python3 -m json.tool docs/CUSTOMIZATION-INVENTORY.json`
 - Secret scan: no credential-bearing files tracked or reachable over HTTP
+- Evaluator access: login through `wp-login.php` and Pages → Homepage edit
+  access are verified after any credential-related maintenance
 
 ## Recovery
 
