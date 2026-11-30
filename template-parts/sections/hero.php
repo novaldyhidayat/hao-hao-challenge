@@ -38,9 +38,8 @@ $budget_ph      = nvd_row_string( $h, 'form_budget_placeholder', __( 'Select…'
 $message_label  = nvd_row_string( $h, 'form_message_label', __( 'Project details', 'novaldy-custom' ) );
 $message_ph     = nvd_row_string( $h, 'form_message_placeholder' );
 $submit_label   = nvd_row_string( $h, 'form_submit_label', __( 'Send Project Request', 'novaldy-custom' ) );
-$name_required_msg = nvd_row_string( $h, 'form_name_required_message', __( 'Please enter your name.', 'novaldy-custom' ) );
-$email_invalid_msg = nvd_row_string( $h, 'form_email_invalid_message', __( 'Please enter a valid email address.', 'novaldy-custom' ) );
 $privacy        = nvd_row_string( $h, 'form_privacy' );
+$messages       = nvd_form_messages(); // Schema-backed, shared with PHP notices + JS.
 
 $project_options = nvd_project_type_options();
 $budget_options  = nvd_budget_options();
@@ -97,13 +96,18 @@ $notice          = nvd_quote_notice_state();
 				// Server-side feedback keyed to the PRG reason; reserved space avoids CLS.
 				$notice_text = '';
 				if ( 'success' === $notice['status'] ) {
-					$notice_text = __( 'Thanks! Your request was submitted. We will be in touch shortly.', 'novaldy-custom' );
+					$notice_text = $messages['success'];
 				} elseif ( 'error' === $notice['status'] ) {
-					$notice_text = match ( $notice['reason'] ) {
-						'nonce' => __( 'This form session expired. Please reload the page and try again.', 'novaldy-custom' ),
-						'phone' => __( 'Please enter a valid phone number or leave the field empty.', 'novaldy-custom' ),
-						default => __( 'Please enter your name and a valid email address, then try again.', 'novaldy-custom' ),
-					};
+					$reason_map = array(
+						'nonce'   => 'nonce_expired',
+						'name'    => 'name_required',
+						'email'   => 'email_invalid',
+						'phone'   => 'phone_invalid',
+						'project' => 'project_invalid',
+						'budget'  => 'budget_invalid',
+					);
+					$key         = $reason_map[ $notice['reason'] ] ?? 'general_invalid';
+					$notice_text = $messages[ $key ];
 				}
 				?>
 				<p class="nvd-form__status" role="status" aria-live="polite">
@@ -114,8 +118,8 @@ $notice          = nvd_quote_notice_state();
 
 				<div class="nvd-quote-form__fields">
 					<?php
-					nvd_component( 'form-field', array( 'id' => 'nvd_name', 'name' => 'nvd_name', 'label' => $name_label, 'type' => 'text', 'required' => true, 'placeholder' => $name_ph, 'autocomplete' => 'name', 'hint' => $name_required_msg ) );
-					nvd_component( 'form-field', array( 'id' => 'nvd_email', 'name' => 'nvd_email', 'label' => $email_label, 'type' => 'email', 'required' => true, 'placeholder' => $email_ph, 'autocomplete' => 'email', 'hint' => $email_invalid_msg ) );
+					nvd_component( 'form-field', array( 'id' => 'nvd_name', 'name' => 'nvd_name', 'label' => $name_label, 'type' => 'text', 'required' => true, 'placeholder' => $name_ph, 'autocomplete' => 'name', 'hint' => $messages['name_required'] ) );
+					nvd_component( 'form-field', array( 'id' => 'nvd_email', 'name' => 'nvd_email', 'label' => $email_label, 'type' => 'email', 'required' => true, 'placeholder' => $email_ph, 'autocomplete' => 'email', 'hint' => $messages['email_invalid'] ) );
 					nvd_component( 'form-field', array( 'id' => 'nvd_phone', 'name' => 'nvd_phone', 'label' => $phone_label, 'type' => 'tel', 'placeholder' => $phone_ph, 'autocomplete' => 'tel' ) );
 					nvd_component( 'form-field', array( 'id' => 'nvd_project', 'name' => 'nvd_project', 'label' => $project_label, 'type' => 'select', 'options' => $project_options, 'placeholder' => __( 'Select…', 'novaldy-custom' ) ) );
 					nvd_component( 'form-field', array( 'id' => 'nvd_budget', 'name' => 'nvd_budget', 'label' => $budget_label, 'type' => 'select', 'options' => $budget_options, 'placeholder' => $budget_ph ) );

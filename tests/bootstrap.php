@@ -69,6 +69,12 @@ if ( ! function_exists( 'sanitize_html_class' ) ) {
 	function sanitize_html_class( $c ): string { return preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $c ); }
 }
 if ( ! function_exists( 'wp_kses_post' ) ) { function wp_kses_post( $s ): string { return strip_tags( (string) $s, '<p><br><em><strong><a><ul><ol><li>' ); } }
+if ( ! function_exists( 'get_option' ) ) {
+	function get_option( string $key, $default = false ) { return $GLOBALS['nvd_test_options'][ $key ] ?? $default; }
+}
+if ( ! function_exists( 'get_theme_mod' ) ) {
+	function get_theme_mod( string $key, $default = false ) { return $GLOBALS['nvd_test_theme_mods'][ $key ] ?? $default; }
+}
 
 /**
  * Minimal kses honoring an allowlist (for testing nvd_kses_headline contract).

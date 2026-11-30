@@ -28,6 +28,12 @@ $nvd_social             = isset( $nvd_footer['social'] ) && is_array( $nvd_foote
 $nvd_legal_links        = isset( $nvd_footer['legal_links'] ) && is_array( $nvd_footer['legal_links'] ) ? $nvd_footer['legal_links'] : array();
 $nvd_footer_quick_meta  = isset( $nvd_footer['quick_links'] ) && is_array( $nvd_footer['quick_links'] ) ? $nvd_footer['quick_links'] : array();
 $nvd_footer_useful_meta = isset( $nvd_footer['useful_links'] ) && is_array( $nvd_footer['useful_links'] ) ? $nvd_footer['useful_links'] : array();
+
+// Assigned WordPress menus are authoritative. Homepage repeaters are used only
+// as an explicit fallback when the corresponding menu location has no menu.
+$nvd_quick_source  = nvd_footer_link_source( has_nav_menu( 'footer-quick' ), $nvd_footer_quick_meta );
+$nvd_useful_source = nvd_footer_link_source( has_nav_menu( 'footer-useful' ), $nvd_footer_useful_meta );
+$nvd_legal_source  = nvd_footer_link_source( has_nav_menu( 'footer-legal' ), $nvd_legal_links );
 ?>
 </main>
 
@@ -67,10 +73,10 @@ $nvd_footer_useful_meta = isset( $nvd_footer['useful_links'] ) && is_array( $nvd
 			<nav class="nvd-footer__col" aria-label="<?php echo esc_attr( $nvd_quick_heading ); ?>">
 				<h2 class="nvd-footer__heading"><?php echo esc_html( $nvd_quick_heading ); ?></h2>
 				<?php
-				if ( ! empty( $nvd_footer_quick_meta ) ) {
-					nvd_render_link_list( $nvd_footer_quick_meta, 'nvd-footer__links' );
-				} elseif ( has_nav_menu( 'footer-quick' ) ) {
+				if ( 'menu' === $nvd_quick_source ) {
 					wp_nav_menu( array( 'theme_location' => 'footer-quick', 'container' => false, 'menu_class' => 'nvd-footer__links', 'fallback_cb' => '__return_empty_string', 'depth' => 1 ) );
+				} elseif ( 'fallback' === $nvd_quick_source ) {
+					nvd_render_link_list( $nvd_footer_quick_meta, 'nvd-footer__links' );
 				}
 				?>
 			</nav>
@@ -78,10 +84,10 @@ $nvd_footer_useful_meta = isset( $nvd_footer['useful_links'] ) && is_array( $nvd
 			<nav class="nvd-footer__col" aria-label="<?php echo esc_attr( $nvd_useful_heading ); ?>">
 				<h2 class="nvd-footer__heading"><?php echo esc_html( $nvd_useful_heading ); ?></h2>
 				<?php
-				if ( ! empty( $nvd_footer_useful_meta ) ) {
-					nvd_render_link_list( $nvd_footer_useful_meta, 'nvd-footer__links' );
-				} elseif ( has_nav_menu( 'footer-useful' ) ) {
+				if ( 'menu' === $nvd_useful_source ) {
 					wp_nav_menu( array( 'theme_location' => 'footer-useful', 'container' => false, 'menu_class' => 'nvd-footer__links', 'fallback_cb' => '__return_empty_string', 'depth' => 1 ) );
+				} elseif ( 'fallback' === $nvd_useful_source ) {
+					nvd_render_link_list( $nvd_footer_useful_meta, 'nvd-footer__links' );
 				}
 				?>
 			</nav>
@@ -122,13 +128,13 @@ $nvd_footer_useful_meta = isset( $nvd_footer['useful_links'] ) && is_array( $nvd
 				<p class="nvd-footer__copyright"><?php echo esc_html( $nvd_copyright ); ?></p>
 			<?php endif; ?>
 
-			<?php if ( ! empty( $nvd_legal_links ) || has_nav_menu( 'footer-legal' ) ) : ?>
+			<?php if ( 'none' !== $nvd_legal_source ) : ?>
 				<nav class="nvd-footer__legal" aria-label="<?php esc_attr_e( 'Legal', 'novaldy-custom' ); ?>">
 					<?php
-					if ( ! empty( $nvd_legal_links ) ) {
-						nvd_render_link_list( $nvd_legal_links, 'nvd-footer__legal-list' );
-					} elseif ( has_nav_menu( 'footer-legal' ) ) {
+					if ( 'menu' === $nvd_legal_source ) {
 						wp_nav_menu( array( 'theme_location' => 'footer-legal', 'container' => false, 'menu_class' => 'nvd-footer__legal-list', 'fallback_cb' => '__return_empty_string', 'depth' => 1 ) );
+					} else {
+						nvd_render_link_list( $nvd_legal_links, 'nvd-footer__legal-list' );
 					}
 					?>
 				</nav>

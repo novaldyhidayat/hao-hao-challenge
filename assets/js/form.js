@@ -18,6 +18,8 @@
 		var submit = form.querySelector( '[type="submit"]' );
 		var labelEl = submit ? ( submit.querySelector( '.nvd-button__label' ) || submit ) : null;
 		var label = labelEl ? labelEl.textContent : '';
+		var messages = window.nvdFormMessages || {};
+		function message( key, fallback ) { return messages[ key ] || fallback; }
 
 		form.setAttribute( 'data-enhanced', 'true' );
 
@@ -83,7 +85,7 @@
 
 			if ( ! valid ) {
 				event.preventDefault();
-				setStatus( 'Please check the highlighted fields and try again.', 'error' );
+				setStatus( message( 'general_invalid', 'Please check the highlighted fields and try again.' ), 'error' );
 				if ( firstInvalid ) { firstInvalid.focus(); }
 				return;
 			}
@@ -93,9 +95,9 @@
 				submit.disabled = true;
 			}
 			if ( labelEl ) {
-				labelEl.textContent = 'Sending…';
+				labelEl.textContent = message( 'sending', 'Sending…' );
 			}
-			setStatus( 'Sending your request…', 'pending' );
+			setStatus( message( 'pending', 'Sending your request…' ), 'pending' );
 		} );
 
 		// Clear an invalid state as soon as the visitor corrects the field.

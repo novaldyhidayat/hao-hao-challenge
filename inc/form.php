@@ -73,6 +73,51 @@ function nvd_is_allowed_budget( string $budget, array $allowed ): bool {
 }
 
 /**
+ * Single source of truth for every quote-form validation/status message.
+ *
+ * Values come from the Homepage schema; PHP notices and the JS status region
+ * both read this map, and the frontend copy is localized in enqueue.php.
+ *
+ * @return array<string,string>
+ */
+function nvd_form_messages(): array {
+	$home = nvd_homepage_id();
+	$hero = $home > 0 ? nvd_section_data( $home, 'nvd_hero' ) : array();
+
+	$messages = array(
+		'name_required'  => __( 'Please enter your name.', 'novaldy-custom' ),
+		'email_invalid'  => __( 'Please enter a valid email address.', 'novaldy-custom' ),
+		'phone_invalid'  => __( 'Please enter a valid phone number or leave the field empty.', 'novaldy-custom' ),
+		'project_invalid' => __( 'Please choose a listed project type.', 'novaldy-custom' ),
+		'budget_invalid' => __( 'Please choose a listed budget range.', 'novaldy-custom' ),
+		'general_invalid' => __( 'Please check the highlighted fields and try again.', 'novaldy-custom' ),
+		'nonce_expired'  => __( 'This form session expired. Please reload the page and try again.', 'novaldy-custom' ),
+		'success'        => __( 'Thanks! Your request was submitted. We will be in touch shortly.', 'novaldy-custom' ),
+		'pending'        => __( 'Sending your request…', 'novaldy-custom' ),
+		'sending'        => __( 'Sending…', 'novaldy-custom' ),
+	);
+
+	$field_map = array(
+		'name_required'   => 'form_name_required_message',
+		'email_invalid'   => 'form_email_invalid_message',
+		'phone_invalid'   => 'form_phone_invalid_message',
+		'project_invalid' => 'form_project_invalid_message',
+		'budget_invalid'  => 'form_budget_invalid_message',
+		'general_invalid' => 'form_general_invalid_message',
+		'nonce_expired'   => 'form_nonce_expired_message',
+		'success'         => 'form_success_message',
+		'pending'         => 'form_pending_message',
+		'sending'         => 'form_sending_message',
+	);
+
+	foreach ( $field_map as $key => $field ) {
+		$messages[ $key ] = nvd_row_string( $hero, $field, $messages[ $key ] );
+	}
+
+	return $messages;
+}
+
+/**
  * Handle quote submission for logged-in and guests.
  */
 function nvd_handle_quote_submission(): void {
@@ -101,7 +146,14 @@ function nvd_handle_quote_submission(): void {
 	$allowed_budget = nvd_budget_options();
 	if ( ! nvd_is_allowed_budget( $budget, $allowed_budget ) ) { $errors[] = 'budget'; }
 	if ( ! empty( $errors ) ) {
-		nvd_quote_redirect( 'error', in_array( 'phone', $errors, true ) ? 'phone' : 'invalid' );
+		$reason = 'invalid';
+		foreach ( array( 'name', 'email', 'phone', 'project', 'budget' ) as $candidate ) {
+			if ( in_array( $candidate, $errors, true ) ) {
+				$reason = $candidate;
+				break;
+			}
+		}
+		nvd_quote_redirect( 'error', $reason );
 	}
 
 	// Store as a Quote Request.

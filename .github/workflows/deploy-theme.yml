@@ -1,0 +1,270 @@
+name: Validate and deploy theme
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: novaldy-theme-${{ github.ref }}
+  # Never cancel a deploy mid-swap; queued runs preserve atomic deployment.
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Forbidden tracked files
+        shell: bash
+        run: |
+          set -euo pipefail
+          forbidden="$(git ls-files | grep -E '(^|/)\.env(\.|$)|(^|/)[^/]*\.(pem|key|p12|pfx|sql|gz|zip|tar|bak|log)$' || true)"
+          if [ -n "$forbidden" ]; then
+            echo 'Forbidden tracked files:'
+            echo "$forbidden"
+            exit 1
+          fi
+          unexpected_docs="$(git ls-files docs | grep -vE '^docs/(CMS-THEME-SYNC-REPORT\.md|HOMEPAGE-CUSTOMIZATION-MANUAL\.md|CUSTOMIZATION-INVENTORY\.json|MIGRATION-MANIFEST\.md)$' || true)"
+          if [ -n "$unexpected_docs" ]; then
+            echo 'Unexpected tracked docs:'
+            echo "$unexpected_docs"
+            exit 1
+          fi
+
+      - name: Secret pattern scan
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import re
+          import subprocess
+          import sys
+
+          files = [f for f in subprocess.check_output(['git', 'ls-files', '-z']).decode().split('\0') if f]
+          patterns = [
+              re.compile(r'BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY'),
+              re.compile(r'\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b'),
+              re.compile(r'(?:PASSWORD|SECRET|TOKEN|API_KEY)\s*[:=]\s*["\']?[A-Za-z0-9_!@#%*+./-]{12,}'),
+          ]
+          bad = []
+          for name in files:
+              path = pathlib.Path(name)
+              if not path.is_file():
+                  continue
+              text = path.read_text(errors='ignore')
+              if any(p.search(text) for p in patterns):
+                  bad.append(name)
+          if bad:
+              print('Secret-like patterns found in: ' + ', '.join(bad))
+              sys.exit(1)
+          print('Secret pattern scan clean')
+          PY
+
+      - name: PHP lint
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            php -l "$file" >/dev/null
+          done < <(git ls-files -z '*.php')
+
+      - name: PHP tests
+        run: php tests/run-tests.php
+
+      - name: JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            node --check "$file"
+          done < <(find assets/js tests/js -type f -name '*.js' -print0)
+
+      - name: JavaScript tests
+        shell: bash
+        run: |
+          node tests/js/repeater-renumber.test.js
+          node tests/js/repeater-limit.test.js
+
+      - name: JSON validation
+        run: python3 -m json.tool docs/CUSTOMIZATION-INVENTORY.json >/dev/null
+
+  deploy:
+    name: Deploy theme
+    needs: validate
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://hao-hao.novaldy-hidayat.my.id
+    env:
+      DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+      DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
+      DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+      DEPLOY_THEME_REL: ${{ vars.DEPLOY_THEME_REL }}
+      DEPLOY_URL: ${{ vars.DEPLOY_URL }}
+      DEPLOY_HOST_KEY_FINGERPRINT: ${{ vars.DEPLOY_HOST_KEY_FINGERPRINT }}
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure strict SSH
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${DEPLOY_HOST:?DEPLOY_HOST missing}"
+          : "${DEPLOY_PORT:?DEPLOY_PORT missing}"
+          : "${DEPLOY_USER:?DEPLOY_USER missing}"
+          : "${DEPLOY_PATH:?DEPLOY_PATH missing}"
+          : "${DEPLOY_THEME_REL:?DEPLOY_THEME_REL missing}"
+          : "${DEPLOY_URL:?DEPLOY_URL missing}"
+          : "${DEPLOY_HOST_KEY_FINGERPRINT:?DEPLOY_HOST_KEY_FINGERPRINT missing}"
+          : "${DEPLOY_SSH_KEY:?DEPLOY_SSH_KEY missing}"
+
+          install -d -m 700 "$HOME/.ssh"
+          ssh-keyscan -p "$DEPLOY_PORT" "$DEPLOY_HOST" > /tmp/nvd-known-hosts
+          actual_fingerprint="$(ssh-keygen -lf /tmp/nvd-known-hosts | awk '/ED25519/ {print $2; exit}')"
+          if [ "$actual_fingerprint" != "$DEPLOY_HOST_KEY_FINGERPRINT" ]; then
+            echo 'Deploy host key fingerprint mismatch'
+            exit 1
+          fi
+          # Trust only the pinned ED25519 host key, never the scanned extras.
+          grep ' ssh-ed25519 ' /tmp/nvd-known-hosts > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/known_hosts"
+          rm -f /tmp/nvd-known-hosts
+
+          install -m 600 /dev/null "$HOME/.ssh/nvd_deploy_key"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/nvd_deploy_key"
+          ssh -i "$HOME/.ssh/nvd_deploy_key" \
+            -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=20 \
+            -p "$DEPLOY_PORT" \
+            "$DEPLOY_USER@$DEPLOY_HOST" true
+
+      - name: Build clean tracked payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf deploy-payload
+          mkdir -p deploy-payload
+          git ls-files -z | rsync -a --files-from=- --from0 \
+            --exclude='.git*' \
+            --exclude='.github/**' \
+            --exclude='docs/**' \
+            --exclude='tests/**' \
+            --exclude='.gitignore' \
+            ./ deploy-payload/
+
+          test -f deploy-payload/functions.php
+          test -f deploy-payload/style.css
+          test -f deploy-payload/header.php
+          test -f deploy-payload/footer.php
+          test -d deploy-payload/inc
+          test -d deploy-payload/assets
+          test -d deploy-payload/template-parts
+
+          if find deploy-payload -type f \( -name '.env' -o -name '.env.*' -o -name '*.pem' -o -name '*.key' -o -name '*.sql' -o -name '*.sql.gz' -o -name '*.zip' -o -name '*.tar.gz' -o -name '*.bak' \) -print -quit | grep -q .; then
+            echo 'Forbidden file in deploy payload'
+            exit 1
+          fi
+
+      - name: Stage, deploy, verify, or roll back
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          SSH=(
+            ssh -i "$HOME/.ssh/nvd_deploy_key"
+            -o StrictHostKeyChecking=yes
+            -o ConnectTimeout=20
+            -p "$DEPLOY_PORT"
+            "$DEPLOY_USER@$DEPLOY_HOST"
+          )
+          THEME_PARENT="$DEPLOY_PATH/public/wp-content/themes"
+          THEME_DIR="$DEPLOY_PATH/public/$DEPLOY_THEME_REL"
+          STAGE="$THEME_PARENT/.nvd-deploy-${GITHUB_RUN_ID}"
+          BACKUP="/root/nvd-audit-backups/novaldy-custom-predeploy-${GITHUB_RUN_ID}"
+          SWAPPED=0
+
+          if [ "$(basename "$THEME_DIR")" != 'novaldy-custom' ]; then
+            echo 'Unexpected theme directory name'
+            exit 1
+          fi
+          case "$THEME_DIR" in
+            "$THEME_PARENT"/novaldy-custom) ;;
+            *) echo 'Unsafe theme destination'; exit 1 ;;
+          esac
+
+          rollback() {
+            "${SSH[@]}" "rm -rf '$STAGE' 2>/dev/null || true" || true
+            if [ "$SWAPPED" = '1' ]; then
+              "${SSH[@]}" "rm -rf '$THEME_DIR' && mv '$BACKUP' '$THEME_DIR'" || true
+            fi
+          }
+          trap rollback ERR
+
+          "${SSH[@]}" "test -d '$THEME_PARENT' && test -d '$THEME_DIR' && mkdir -p /root/nvd-audit-backups"
+          "${SSH[@]}" "test ! -e '$STAGE' && test ! -e '$BACKUP' && mkdir -p '$STAGE'"
+
+          rsync -a --checksum \
+            -e "ssh -i $HOME/.ssh/nvd_deploy_key -o StrictHostKeyChecking=yes -o ConnectTimeout=20 -p $DEPLOY_PORT" \
+            deploy-payload/ "$DEPLOY_USER@$DEPLOY_HOST:$STAGE/"
+
+          "${SSH[@]}" "
+            set -e
+            test -f '$STAGE/functions.php'
+            test -f '$STAGE/style.css'
+            test -d '$STAGE/inc'
+            test -d '$STAGE/assets'
+            test -d '$STAGE/template-parts'
+            find '$STAGE' -type f \( -name '.env' -o -name '.env.*' -o -name '*.pem' -o -name '*.key' -o -name '*.sql' -o -name '*.sql.gz' -o -name '*.zip' -o -name '*.tar.gz' -o -name '*.bak' \) -print -quit | grep -q . && exit 1 || true
+            find '$STAGE' -type f -name '*.php' -print0 | xargs -0 -n1 php -l >/dev/null
+            cd '$DEPLOY_PATH/public'
+            wp --allow-root db export /root/nvd-audit-backups/novaldy-predeploy-${GITHUB_RUN_ID}.sql >/dev/null
+            gzip -f /root/nvd-audit-backups/novaldy-predeploy-${GITHUB_RUN_ID}.sql
+            mv '$THEME_DIR' '$BACKUP'
+            if ! mv '$STAGE' '$THEME_DIR'; then
+              mv '$BACKUP' '$THEME_DIR'
+              exit 1
+            fi
+            wp --allow-root cache flush >/dev/null 2>&1 || true
+          "
+          SWAPPED=1
+
+          home_status="$(curl -sS -o /tmp/nvd-home.html -w '%{http_code}' --max-time 30 "$DEPLOY_URL/?nvd_deploy=${GITHUB_RUN_ID}")"
+          [ "$home_status" = '200' ]
+          if grep -qiE 'fatal error|parse error|<b>warning</b>|php warning' /tmp/nvd-home.html; then
+            echo 'PHP error marker in rendered homepage'
+            exit 1
+          fi
+          grep -q 'class="nvd-logo' /tmp/nvd-home.html
+          grep -q 'nvd-pricing-card--featured' /tmp/nvd-home.html
+          grep -q '"priceCurrency":"USD"' /tmp/nvd-home.html
+
+          admin_status="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "$DEPLOY_URL/wp-login.php?nvd_deploy=${GITHUB_RUN_ID}")"
+          [ "$admin_status" = '200' ]
+
+          "${SSH[@]}" "cd '$DEPLOY_PATH/public' && test \"\$(wp --allow-root option get stylesheet)\" = 'novaldy-custom' && wp --allow-root theme status novaldy-custom >/dev/null"
+
+          trap - ERR
+          echo "Theme deployed with rollback backup: $BACKUP"

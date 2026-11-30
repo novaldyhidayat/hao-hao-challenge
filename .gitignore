@@ -1,2 +1,21 @@
+# Secrets and private deployment artifacts
 .env
-docs/
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.sql
+*.sql.gz
+*.zip
+*.tar
+*.tar.gz
+*.bak
+*.log
+
+# Documentation: track only the four approved non-secret artifacts.
+docs/*
+!docs/CMS-THEME-SYNC-REPORT.md
+!docs/HOMEPAGE-CUSTOMIZATION-MANUAL.md
+!docs/CUSTOMIZATION-INVENTORY.json
+!docs/MIGRATION-MANIFEST.md

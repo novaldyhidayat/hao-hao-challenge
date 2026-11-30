@@ -55,6 +55,12 @@
 		return out;
 	}
 
+	/** Pure mirror of the PHP repeater limit rule. */
+	function canAddRow( count, limit ) {
+		var max = parseInt( limit, 10 );
+		return ! isNaN( max ) && max > 0 ? count < max : true;
+	}
+
 	function nextIndex( container ) {
 		var rows = directChildRows( container );
 		var max = -1;
@@ -108,6 +114,11 @@
 			if ( up ) { up.disabled = ( i === 0 ); }
 			if ( down ) { down.disabled = ( i === rows.length - 1 ); }
 		} );
+
+		var repeater = rowsContainer.closest ? rowsContainer.closest( '.nvd-repeater' ) : null;
+		if ( ! repeater ) { return; }
+		var add = repeater.querySelector( ':scope > .nvd-repeater__add' );
+		if ( add ) { add.disabled = ! canAddRow( rows.length, repeater.getAttribute( 'data-limit' ) ); }
 	}
 
 	function snapshotValues( row ) {
@@ -273,5 +284,5 @@
 	} );
 
 	// Expose pure helper for testing (no DOM needed). Harmless.
-	window.nvdRepeaterRenumber = { replaceIndexSegment: replaceIndexSegment, escapeRegExp: escapeRegExp };
+	window.nvdRepeaterRenumber = { replaceIndexSegment: replaceIndexSegment, escapeRegExp: escapeRegExp, canAddRow: canAddRow };
 }() );

@@ -150,6 +150,42 @@ nvd_test( 'legacy keys preserved', nvd_eq( $schema_data['legacy'], 'preserved' )
 $GLOBALS['nvd_test_meta'][5]['nvd_header'] = array( 'cta_url' => 'https://wordpress.test/contact' );
 nvd_test( 'section URL values normalized on read', nvd_eq( nvd_section_data( 5, 'nvd_header' )['cta_url'], '/contact' ) );
 
+// ---------------------------------------------------------------- Final hardening
+$all_schemas = nvd_section_schemas();
+$stats_field = null;
+foreach ( $all_schemas['nvd_statistics']['fields'] as $candidate ) {
+	if ( 'stats' === ( $candidate['name'] ?? '' ) ) { $stats_field = $candidate; break; }
+}
+nvd_test( 'statistics schema declares shared cap', is_array( $stats_field ) && NVD_STATS_LIMIT === ( $stats_field['limit'] ?? null ) );
+$stats_input = array( 'stats' => array_fill( 0, 6, array( 'value' => '10', 'label' => 'Label', 'icon' => 'check' ) ) );
+$stats_clean = nvd_sanitize_fields( array( $stats_field ), $stats_input );
+nvd_test( 'statistics backend cap matches frontend', NVD_STATS_LIMIT === count( $stats_clean['stats'] ) );
+
+nvd_test( 'currency uppercase normalized', nvd_eq( nvd_normalize_currency( 'eur' ), 'EUR' ) );
+nvd_test( 'currency invalid falls back', nvd_eq( nvd_normalize_currency( 'dollars' ), 'USD' ) );
+nvd_test( 'currency sanitizer agrees', nvd_eq( nvd_sanitize_scalar( 'currency', 'gbp', array() ), 'GBP' ) );
+
+nvd_test( 'featured package explicit on', nvd_is_featured_package( '1' ) );
+nvd_test( 'featured package positional value ignored', ! nvd_is_featured_package( '' ) );
+
+nvd_test( 'footer menu is authoritative', nvd_eq( nvd_footer_link_source( true, array( array( 'label' => 'Legacy' ) ) ), 'menu' ) );
+nvd_test( 'footer fallback only without menu', nvd_eq( nvd_footer_link_source( false, array( array( 'label' => 'Legacy' ) ) ), 'fallback' ) );
+nvd_test( 'footer empty when no menu or fallback', nvd_eq( nvd_footer_link_source( false, array() ), 'none' ) );
+
+nvd_test( 'custom logo id requires valid image', 8 === nvd_custom_logo_id( 8, true ) && 0 === nvd_custom_logo_id( 8, false ) );
+
+nvd_test( 'repeater add allowed below limit', nvd_can_add_repeater_row( 3, NVD_STATS_LIMIT ) );
+nvd_test( 'repeater add blocked at limit', ! nvd_can_add_repeater_row( NVD_STATS_LIMIT, NVD_STATS_LIMIT ) );
+
+$GLOBALS['nvd_test_options']['page_on_front'] = 5;
+$GLOBALS['nvd_test_meta'][5]['nvd_hero'] = array(
+	'form_name_required_message' => 'Custom name message',
+	'form_success_message'       => 'Custom success message',
+);
+$form_messages = nvd_form_messages();
+nvd_test( 'form messages sourced from schema', nvd_eq( $form_messages['name_required'], 'Custom name message' ) && nvd_eq( $form_messages['success'], 'Custom success message' ) );
+nvd_test( 'form messages retain complete key set', isset( $form_messages['email_invalid'], $form_messages['phone_invalid'], $form_messages['project_invalid'], $form_messages['budget_invalid'], $form_messages['general_invalid'], $form_messages['nonce_expired'], $form_messages['pending'], $form_messages['sending'] ) );
+
 // ---------------------------------------------------------------- Summary
 echo "\n";
 printf( "Passed: %d  Failed: %d\n", $GLOBALS['nvd_tests']['pass'], $GLOBALS['nvd_tests']['fail'] );

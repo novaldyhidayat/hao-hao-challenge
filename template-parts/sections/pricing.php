@@ -42,9 +42,8 @@ $cta_url   = nvd_row_string( $d, 'cta_button_url', '#quote-form' );
 
 		<?php if ( ! empty( $packages ) ) : ?>
 			<div class="nvd-pricing__cards">
-				<?php $i = 0; foreach ( $packages as $pkg ) :
+				<?php foreach ( $packages as $pkg ) :
 					if ( ! is_array( $pkg ) ) { continue; }
-					$i++;
 					$features = array();
 					if ( isset( $pkg['features'] ) && is_array( $pkg['features'] ) ) {
 						$features = $pkg['features'];
@@ -60,7 +59,7 @@ $cta_url   = nvd_row_string( $d, 'cta_button_url', '#quote-form' );
 						'features'   => $features,
 						'cta_label'  => nvd_row_string( $pkg, 'cta_label' ),
 						'cta_url'    => nvd_row_string( $pkg, 'cta_url', '#quote-form' ),
-						'featured'   => 2 === $i,
+						'featured'   => nvd_is_featured_package( $pkg['featured'] ?? '' ),
 					) );
 				endforeach; ?>
 			</div>

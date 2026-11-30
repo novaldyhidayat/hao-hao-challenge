@@ -4,6 +4,7 @@
 .nvd-footer__col { min-width: 0; }
 .nvd-footer__logo .nvd-logo { font-size: 0.875rem; }
 .nvd-footer__logo .nvd-logo__mark { width: 32px; height: 32px; }
+.nvd-footer__logo .nvd-logo__image { height: 32px; max-width: 150px; }
 .nvd-footer__description { font-size: var(--font-size-sm); margin-top: var(--spacing-md); max-width: 34ch; }
 .nvd-footer__heading { font-size: var(--font-size-sm); text-transform: uppercase; letter-spacing: var(--letter-spacing-wide); color: var(--color-text); margin-bottom: var(--spacing-md); }
 .nvd-footer__links, .nvd-footer__legal-list { display: grid; gap: var(--spacing-sm); }

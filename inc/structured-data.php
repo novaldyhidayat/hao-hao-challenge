@@ -30,6 +30,7 @@ function nvd_output_structured_data(): void {
 	$pricing   = $home > 0 ? nvd_section_data( $home, 'nvd_pricing' ) : array();
 
 	$description = nvd_row_string( $hero, 'description' );
+	$currency    = nvd_normalize_currency( nvd_row_string( $pricing, 'currency', NVD_CURRENCY_DEFAULT ) );
 
 	$service_list = array();
 	if ( ! empty( $services['items'] ) && is_array( $services['items'] ) ) {
@@ -58,7 +59,7 @@ function nvd_output_structured_data(): void {
 				'@type'         => 'Offer',
 				'name'          => $name,
 				'price'         => (string) (float) $number,
-				'priceCurrency' => 0 === strpos( $price, '$' ) ? 'USD' : 'USD',
+				'priceCurrency' => $currency,
 				'description'   => nvd_row_string( $pkg, 'description' ),
 				'url'           => $site_url . '#nvd-pricing-heading',
 			);

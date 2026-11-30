@@ -81,8 +81,17 @@ function nvd_section_schemas(): array {
 				array( 'name' => 'form_message_label', 'label' => __( 'Project details label', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Project Details' ),
 				array( 'name' => 'form_message_placeholder', 'label' => __( 'Message placeholder', 'novaldy-custom' ), 'type' => 'text' ),
 				array( 'name' => 'form_submit_label', 'label' => __( 'Submit button label', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Send Project Request' ),
+				// Validation + status copy. One schema source, used by PHP and localized to JS.
 				array( 'name' => 'form_name_required_message', 'label' => __( 'Name required message', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Please enter your name.' ),
 				array( 'name' => 'form_email_invalid_message', 'label' => __( 'Email invalid message', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Please enter a valid email address.' ),
+				array( 'name' => 'form_phone_invalid_message', 'label' => __( 'Phone invalid message', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Please enter a valid phone number or leave the field empty.' ),
+				array( 'name' => 'form_project_invalid_message', 'label' => __( 'Project type invalid message', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Please choose a listed project type.' ),
+				array( 'name' => 'form_budget_invalid_message', 'label' => __( 'Budget invalid message', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Please choose a listed budget range.' ),
+				array( 'name' => 'form_general_invalid_message', 'label' => __( 'General invalid form message', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Please check the highlighted fields and try again.' ),
+				array( 'name' => 'form_nonce_expired_message', 'label' => __( 'Expired form session message', 'novaldy-custom' ), 'type' => 'text', 'default' => 'This form session expired. Please reload the page and try again.' ),
+				array( 'name' => 'form_success_message', 'label' => __( 'Successful submission message', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Thanks! Your request was submitted. We will be in touch shortly.' ),
+				array( 'name' => 'form_pending_message', 'label' => __( 'Sending status message', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Sending your request…' ),
+				array( 'name' => 'form_sending_message', 'label' => __( 'Submit button sending label', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Sending…' ),
 				array( 'name' => 'form_privacy', 'label' => __( 'Privacy / security note', 'novaldy-custom' ), 'type' => 'textarea' ),
 			),
 		),
@@ -135,6 +144,7 @@ function nvd_section_schemas(): array {
 			'fields' => array(
 				array( 'name' => 'heading', 'label' => __( 'Heading', 'novaldy-custom' ), 'type' => 'headline', 'default' => 'Pick a package, or tell us what you need' ),
 				array( 'name' => 'supporting', 'label' => __( 'Supporting text', 'novaldy-custom' ), 'type' => 'textarea' ),
+				array( 'name' => 'currency', 'label' => __( 'Structured-data currency code', 'novaldy-custom' ), 'type' => 'currency', 'default' => NVD_CURRENCY_DEFAULT, 'help' => __( 'Three uppercase ISO-style letters, e.g. USD. Invalid values use USD.', 'novaldy-custom' ) ),
 				// Small supplementary CTA panel.
 				array( 'name' => 'cta_title', 'label' => __( 'CTA panel title', 'novaldy-custom' ), 'type' => 'text' ),
 				array( 'name' => 'cta_text', 'label' => __( 'CTA panel text', 'novaldy-custom' ), 'type' => 'textarea' ),
@@ -146,6 +156,7 @@ function nvd_section_schemas(): array {
 					array( 'name' => 'price', 'label' => __( 'Price', 'novaldy-custom' ), 'type' => 'text' ),
 					array( 'name' => 'billing', 'label' => __( 'Billing description', 'novaldy-custom' ), 'type' => 'text' ),
 					array( 'name' => 'note', 'label' => __( 'Note / tag', 'novaldy-custom' ), 'type' => 'text' ),
+					array( 'name' => 'featured', 'label' => __( 'Featured package', 'novaldy-custom' ), 'type' => 'checkbox', 'help' => __( 'Explicitly marks this card as featured; not tied to list position.', 'novaldy-custom' ) ),
 					array( 'name' => 'description', 'label' => __( 'Package description', 'novaldy-custom' ), 'type' => 'textarea' ),
 					array( 'name' => 'image', 'label' => __( 'Optional illustration image (used when no SVG illustration is selected)', 'novaldy-custom' ), 'type' => 'image' ),
 					array( 'name' => 'illustration', 'label' => __( 'Original SVG illustration', 'novaldy-custom' ), 'type' => 'select', 'choices' => array(
@@ -206,7 +217,7 @@ function nvd_section_schemas(): array {
 				array( 'name' => 'trust', 'label' => __( 'Small trust indicators', 'novaldy-custom' ), 'type' => 'repeater', 'item_fields' => array(
 					array( 'name' => 'text', 'label' => __( 'Indicator', 'novaldy-custom' ), 'type' => 'text' ),
 				) ),
-				array( 'name' => 'stats', 'label' => __( 'Statistic panels (4, 2x2)', 'novaldy-custom' ), 'type' => 'repeater', 'item_fields' => array(
+				array( 'name' => 'stats', 'label' => sprintf( __( 'Statistic panels (maximum %d, 2x2)', 'novaldy-custom' ), NVD_STATS_LIMIT ), 'type' => 'repeater', 'limit' => NVD_STATS_LIMIT, 'help' => sprintf( __( 'Backend and frontend both cap this list at %d panels.', 'novaldy-custom' ), NVD_STATS_LIMIT ), 'item_fields' => array(
 					array( 'name' => 'value', 'label' => __( 'Statistic value', 'novaldy-custom' ), 'type' => 'text' ),
 					array( 'name' => 'label', 'label' => __( 'Label', 'novaldy-custom' ), 'type' => 'text' ),
 					$icon_field,
@@ -273,7 +284,7 @@ function nvd_section_schemas(): array {
 					array( 'name' => 'url', 'label' => __( 'URL', 'novaldy-custom' ), 'type' => 'url' ),
 				) ),
 				array( 'name' => 'copyright', 'label' => __( 'Copyright text', 'novaldy-custom' ), 'type' => 'text' ),
-				array( 'name' => 'legal_links', 'label' => __( 'Legal links', 'novaldy-custom' ), 'type' => 'repeater', 'item_fields' => array(
+				array( 'name' => 'legal_links', 'label' => __( 'Legal links (if no menu assigned)', 'novaldy-custom' ), 'type' => 'repeater', 'item_fields' => array(
 					array( 'name' => 'label', 'label' => __( 'Label', 'novaldy-custom' ), 'type' => 'text' ),
 					array( 'name' => 'url', 'label' => __( 'URL', 'novaldy-custom' ), 'type' => 'url' ),
 				) ),
@@ -528,6 +539,10 @@ function nvd_render_field( array $field, array $values, string $prefix, int $ind
 			break;
 	}
 
+	if ( ! empty( $field['help'] ) ) {
+		echo '<span class="description">' . esc_html( (string) $field['help'] ) . '</span>';
+	}
+
 	echo '</p>';
 }
 
@@ -540,12 +555,16 @@ function nvd_render_repeater( array $field, array $values, string $prefix, int $
 	$item_fields = $field['item_fields'] ?? array();
 	$rows       = isset( $values[ $name ] ) && is_array( $values[ $name ] ) ? $values[ $name ] : array();
 	$input_name = $prefix . '[' . $name . ']';
+	$limit      = ! empty( $field['limit'] ) ? absint( $field['limit'] ) : 0;
 
 	// Nested repeater (e.g. pricing features) uses a scoped template per parent row.
 	$is_nested = $nested;
 
-	echo '<fieldset class="nvd-repeater nvd-repeater--' . ( $is_nested ? 'nested' : 'root' ) . '">';
+	echo '<fieldset class="nvd-repeater nvd-repeater--' . ( $is_nested ? 'nested' : 'root' ) . '"' . ( $limit > 0 ? ' data-limit="' . esc_attr( (string) $limit ) . '"' : '' ) . '>';
 	echo '<legend>' . esc_html( $label ) . '</legend>';
+	if ( ! empty( $field['help'] ) ) {
+		echo '<p class="description">' . esc_html( (string) $field['help'] ) . '</p>';
+	}
 	echo '<div class="nvd-repeater__rows" data-name="' . esc_attr( $input_name ) . '">';
 
 	foreach ( $rows as $i => $row ) {
@@ -649,7 +668,7 @@ function nvd_sanitize_fields( array $fields, array $input ): array {
 					// Fields that only carry presentation/defaults do not by
 					// themselves make a row non-empty (an added blank row has
 					// e.g. icon='check'); require real content somewhere.
-					if ( in_array( $k, array( 'icon', 'type' ), true ) ) {
+					if ( in_array( $k, array( 'icon', 'type', 'featured' ), true ) ) {
 						return false;
 					}
 					return '' !== (string) $v && null !== $v;
@@ -657,6 +676,9 @@ function nvd_sanitize_fields( array $fields, array $input ): array {
 				if ( ! empty( $non_empty ) ) {
 					$clean_rows[] = $clean_row;
 				}
+			}
+			if ( ! empty( $field['limit'] ) ) {
+				$clean_rows = array_slice( $clean_rows, 0, absint( $field['limit'] ) );
 			}
 			$out[ $name ] = $clean_rows;
 			continue;
@@ -682,6 +704,9 @@ function nvd_sanitize_scalar( string $type, $raw, array $field ) {
 
 		case 'image':
 			return absint( $raw );
+
+		case 'currency':
+			return nvd_normalize_currency( $raw );
 
 		case 'checkbox':
 			return '1' === (string) $raw ? '1' : '';

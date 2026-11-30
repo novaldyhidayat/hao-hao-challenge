@@ -1,0 +1,186 @@
+{
+  "schema_version": "1.0",
+  "description": "Non-secret inventory of editable Homepage fields, menu locations, and runtime renderers for novaldy-custom.",
+  "front_page_source": {
+    "option": "page_on_front",
+    "meta_prefix": "nvd_",
+    "reader": "nvd_section_data()"
+  },
+  "constants": {
+    "NVD_STATS_LIMIT": 4,
+    "NVD_CURRENCY_DEFAULT": "USD"
+  },
+  "sections": [
+    {
+      "key": "nvd_header",
+      "title": "Header / Navigation",
+      "fields": [
+        { "name": "cta_label", "type": "text" },
+        { "name": "cta_url", "type": "url" },
+        { "name": "contact_label", "type": "text", "default": "Contact" },
+        { "name": "contact_url", "type": "url" },
+        { "name": "seo_title", "type": "text" },
+        { "name": "meta_description", "type": "textarea" },
+        { "name": "favicon", "type": "image" }
+      ]
+    },
+    {
+      "key": "nvd_hero",
+      "title": "Hero & Quote Form",
+      "fields": [
+        { "name": "eyebrow", "type": "text" },
+        { "name": "headline", "type": "headline" },
+        { "name": "description", "type": "textarea" },
+        { "name": "benefits", "type": "repeater" },
+        { "name": "form_heading", "type": "text", "default": "Get Your Free Quote" },
+        { "name": "form_description", "type": "textarea" },
+        { "name": "form_project_options", "type": "repeater" },
+        { "name": "form_budget_options", "type": "repeater" },
+        { "name": "form_name_required_message", "type": "text", "default": "Please enter your name." },
+        { "name": "form_email_invalid_message", "type": "text", "default": "Please enter a valid email address." },
+        { "name": "form_phone_invalid_message", "type": "text", "default": "Please enter a valid phone number or leave the field empty." },
+        { "name": "form_project_invalid_message", "type": "text", "default": "Please choose a listed project type." },
+        { "name": "form_budget_invalid_message", "type": "text", "default": "Please choose a listed budget range." },
+        { "name": "form_general_invalid_message", "type": "text", "default": "Please check the highlighted fields and try again." },
+        { "name": "form_nonce_expired_message", "type": "text", "default": "This form session expired. Please reload the page and try again." },
+        { "name": "form_success_message", "type": "text", "default": "Thanks! Your request was submitted. We will be in touch shortly." },
+        { "name": "form_pending_message", "type": "text", "default": "Sending your request…" },
+        { "name": "form_sending_message", "type": "text", "default": "Sending…" },
+        { "name": "form_privacy", "type": "textarea" }
+      ]
+    },
+    {
+      "key": "nvd_services",
+      "title": "Services",
+      "fields": [
+        { "name": "heading", "type": "headline" },
+        { "name": "subheading", "type": "textarea" },
+        { "name": "items", "type": "repeater" }
+      ]
+    },
+    {
+      "key": "nvd_process",
+      "title": "Process",
+      "fields": [
+        { "name": "heading", "type": "headline" },
+        { "name": "subheading", "type": "textarea" },
+        { "name": "items", "type": "repeater" }
+      ]
+    },
+    {
+      "key": "nvd_advantages",
+      "title": "Benefits",
+      "fields": [
+        { "name": "heading", "type": "headline" },
+        { "name": "subheading", "type": "textarea" },
+        { "name": "items", "type": "repeater" }
+      ]
+    },
+    {
+      "key": "nvd_pricing",
+      "title": "Pricing",
+      "fields": [
+        { "name": "heading", "type": "headline" },
+        { "name": "supporting", "type": "textarea" },
+        { "name": "currency", "type": "currency", "default": "USD", "validation": "three uppercase ASCII letters" },
+        { "name": "cta_title", "type": "text" },
+        { "name": "cta_text", "type": "textarea" },
+        { "name": "cta_button_label", "type": "text" },
+        { "name": "cta_button_url", "type": "url" },
+        {
+          "name": "packages",
+          "type": "repeater",
+          "item_fields": [
+            "name",
+            "price",
+            "billing",
+            "note",
+            "featured",
+            "description",
+            "image",
+            "illustration",
+            "features",
+            "cta_label",
+            "cta_url"
+          ],
+          "item_flags": { "featured": "checkbox" }
+        }
+      ]
+    },
+    {
+      "key": "nvd_portfolio",
+      "title": "Selected Work",
+      "fields": [
+        { "name": "heading", "type": "headline" },
+        { "name": "subheading", "type": "textarea" },
+        { "name": "items", "type": "repeater", "item_fields": ["image", "alt", "title", "category", "description", "metric_label", "metric_value", "url"] }
+      ]
+    },
+    {
+      "key": "nvd_security",
+      "title": "Security",
+      "fields": [
+        { "name": "heading", "type": "headline" },
+        { "name": "subheading", "type": "textarea" },
+        { "name": "items", "type": "repeater" }
+      ]
+    },
+    {
+      "key": "nvd_statistics",
+      "title": "Results / Metrics",
+      "fields": [
+        { "name": "heading", "type": "headline" },
+        { "name": "description", "type": "textarea" },
+        { "name": "trust", "type": "repeater" },
+        { "name": "stats", "type": "repeater", "limit": 4, "item_fields": ["value", "label", "icon"] }
+      ]
+    },
+    {
+      "key": "nvd_contact",
+      "title": "Contact Section",
+      "fields": [
+        { "name": "eyebrow", "type": "text" },
+        { "name": "heading", "type": "headline" },
+        { "name": "description", "type": "textarea" },
+        { "name": "availability_label", "type": "text" },
+        { "name": "availability", "type": "text" },
+        { "name": "details", "type": "repeater" },
+        { "name": "cta_label", "type": "text" },
+        { "name": "cta_url", "type": "url" }
+      ]
+    },
+    {
+      "key": "nvd_footer",
+      "title": "Footer",
+      "fields": [
+        { "name": "description", "type": "textarea" },
+        { "name": "quick_links_heading", "type": "text" },
+        { "name": "useful_links_heading", "type": "text" },
+        { "name": "contact_heading", "type": "text" },
+        { "name": "contact", "type": "repeater" },
+        { "name": "social", "type": "repeater" },
+        { "name": "quick_links", "type": "repeater", "role": "fallback_only" },
+        { "name": "useful_links", "type": "repeater", "role": "fallback_only" },
+        { "name": "copyright", "type": "text" },
+        { "name": "legal_links", "type": "repeater", "role": "fallback_only" }
+      ]
+    }
+  ],
+  "menu_locations": [
+    { "location": "primary", "authority": "menu", "renderer": "header.php" },
+    { "location": "footer-quick", "authority": "menu", "fallback_meta": "nvd_footer.quick_links" },
+    { "location": "footer-useful", "authority": "menu", "fallback_meta": "nvd_footer.useful_links" },
+    { "location": "footer-legal", "authority": "menu", "fallback_meta": "nvd_footer.legal_links" }
+  ],
+  "theme_mods": [
+    { "key": "custom_logo", "renderer": "template-parts/components/site-logo.php", "fallback": "inline SVG + site name" },
+    { "key": "nav_menu_locations", "renderer": "header.php, footer.php" }
+  ],
+  "runtime": {
+    "form_messages_function": "nvd_form_messages()",
+    "js_localized_object": "nvdFormMessages",
+    "currency_output": "inc/structured-data.php priceCurrency",
+    "featured_output": "nvd-pricing-card--featured",
+    "statistics_cap": "NVD_STATS_LIMIT"
+  }
+}

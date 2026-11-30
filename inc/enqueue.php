@@ -179,6 +179,12 @@ function nvd_enqueue_assets(): void {
 	}
 	if ( nvd_has_quote_form() ) {
 		nvd_enqueue_script_deferred( 'nvd-form', '/assets/js/form.js' );
+		// Same schema-backed map used by PHP notices; no duplicated JS copy.
+		wp_localize_script(
+			'nvd-form',
+			'nvdFormMessages',
+			function_exists( 'nvd_form_messages' ) ? nvd_form_messages() : array()
+		);
 	}
 	// Subtle animations: homepage only; graceful without JS + reduced-motion safe.
 	if ( nvd_has_animations() ) {
