@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $post_id = (int) ( $args['post_id'] ?? 0 );
-$d       = $post_id > 0 ? nvd_meta_array( $post_id, 'nvd_portfolio' ) : array();
+$d       = $post_id > 0 ? nvd_section_data( $post_id, 'nvd_portfolio' ) : array();
 
 $heading = nvd_row_string( $d, 'heading' );
 $sub     = nvd_row_string( $d, 'subheading' );
@@ -47,6 +47,7 @@ $total   = count( $items );
 						echo '<li class="nvd-carousel__slide" role="listitem">';
 						nvd_component( 'portfolio-card', array(
 							'image_id'     => absint( $item['image'] ?? 0 ),
+							'alt'          => nvd_row_string( $item, 'alt' ),
 							'title'        => nvd_row_string( $item, 'title' ),
 							'description'  => nvd_row_string( $item, 'description' ),
 						'category'     => nvd_row_string( $item, 'category' ),

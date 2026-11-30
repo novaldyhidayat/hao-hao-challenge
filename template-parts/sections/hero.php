@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $post_id = (int) ( $args['post_id'] ?? 0 );
-$h       = $post_id > 0 ? nvd_meta_array( $post_id, 'nvd_hero' ) : array();
+$h       = $post_id > 0 ? nvd_section_data( $post_id, 'nvd_hero' ) : array();
 
 $eyebrow    = nvd_row_string( $h, 'eyebrow' );
 $headline   = nvd_row_string( $h, 'headline' );

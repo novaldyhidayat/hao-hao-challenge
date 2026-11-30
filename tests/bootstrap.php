@@ -50,6 +50,18 @@ if ( ! function_exists( 'esc_url_raw' ) ) {
 	function esc_url_raw( $url, $protocols = null ): string { return trim( (string) $url ); }
 }
 if ( ! function_exists( 'absint' ) ) { function absint( $n ): int { return max( 0, (int) $n ); } }
+if ( ! function_exists( 'home_url' ) ) {
+	function home_url( string $path = '' ): string { return 'https://wordpress.test' . ( '' !== $path ? '/' . ltrim( $path, '/' ) : '' ); }
+}
+if ( ! function_exists( 'wp_parse_url' ) ) {
+	function wp_parse_url( $url, $component = -1 ) { return -1 === $component ? parse_url( (string) $url ) : parse_url( (string) $url, (int) $component ); }
+}
+if ( ! function_exists( 'get_post_meta' ) ) {
+	function get_post_meta( $post_id, $key = '', $single = false ) {
+		$value = $GLOBALS['nvd_test_meta'][ (int) $post_id ][ $key ] ?? '';
+		return $single ? $value : ( '' === $value ? array() : array( $value ) );
+	}
+}
 if ( ! function_exists( 'is_email' ) ) {
 	function is_email( $email ): bool { return (bool) filter_var( (string) $email, FILTER_VALIDATE_EMAIL ); }
 }

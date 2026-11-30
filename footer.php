@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $nvd_home   = nvd_homepage_id();
-$nvd_footer = $nvd_home > 0 ? nvd_meta_array( $nvd_home, 'nvd_footer' ) : array();
+$nvd_footer = $nvd_home > 0 ? nvd_section_data( $nvd_home, 'nvd_footer' ) : array();
 
 $nvd_description        = nvd_row_string( $nvd_footer, 'description' );
 $nvd_quick_heading      = nvd_row_string( $nvd_footer, 'quick_links_heading', __( 'Quick Links', 'novaldy-custom' ) );

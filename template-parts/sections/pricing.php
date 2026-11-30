@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $post_id = (int) ( $args['post_id'] ?? 0 );
-$d       = $post_id > 0 ? nvd_meta_array( $post_id, 'nvd_pricing' ) : array();
+$d       = $post_id > 0 ? nvd_section_data( $post_id, 'nvd_pricing' ) : array();
 
 $heading   = nvd_row_string( $d, 'heading' );
 $supporting = nvd_row_string( $d, 'supporting' );

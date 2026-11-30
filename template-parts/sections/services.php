@@ -8,7 +8,7 @@ declare(strict_types=1);
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 $post_id = (int) ( $args['post_id'] ?? 0 );
-$d = $post_id > 0 ? nvd_meta_array( $post_id, 'nvd_services' ) : array();
+$d = $post_id > 0 ? nvd_section_data( $post_id, 'nvd_services' ) : array();
 $items = isset( $d['items'] ) && is_array( $d['items'] ) ? $d['items'] : array();
 $heading = nvd_row_string( $d, 'heading' );
 $sub = nvd_row_string( $d, 'subheading' );

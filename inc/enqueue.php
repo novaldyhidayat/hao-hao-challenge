@@ -147,7 +147,7 @@ function nvd_has_carousel(): bool {
 	if ( $home <= 0 ) {
 		return false;
 	}
-	$portfolio = nvd_meta_array( $home, 'nvd_portfolio' );
+	$portfolio = nvd_section_data( $home, 'nvd_portfolio' );
 	$items     = isset( $portfolio['items'] ) && is_array( $portfolio['items'] ) ? $portfolio['items'] : array();
 	return ! empty( $items );
 }

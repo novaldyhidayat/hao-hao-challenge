@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $post_id = (int) ( $args['post_id'] ?? 0 );
-$c       = $post_id > 0 ? nvd_meta_array( $post_id, 'nvd_contact' ) : array();
+$c       = $post_id > 0 ? nvd_section_data( $post_id, 'nvd_contact' ) : array();
 
 $eyebrow      = nvd_row_string( $c, 'eyebrow' );
 $heading      = nvd_row_string( $c, 'heading' );

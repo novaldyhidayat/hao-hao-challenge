@@ -46,6 +46,37 @@ function nvd_url( string $url, string $fallback = '' ): string {
 }
 
 /**
+ * Convert same-origin absolute URLs to root-relative URLs.
+ *
+ * Stored editor values stay untouched on existing installs; frontend readers
+ * and future saves use this normalizer so a domain/SSL change does not leave
+ * stale absolute links in content. External URLs are returned unchanged.
+ */
+function nvd_relative_url( string $url ): string {
+	$url = trim( $url );
+	if ( '' === $url || 0 !== strpos( $url, 'http' ) || ! function_exists( 'home_url' ) || ! function_exists( 'wp_parse_url' ) ) {
+		return $url;
+	}
+
+	$home = wp_parse_url( home_url( '/' ) );
+	$link = wp_parse_url( $url );
+	if ( empty( $home['host'] ) || empty( $link['host'] ) ) {
+		return $url;
+	}
+	if ( strtolower( (string) $home['host'] ) !== strtolower( (string) $link['host'] ) ) {
+		return $url;
+	}
+	if ( (string) ( $home['port'] ?? '' ) !== (string) ( $link['port'] ?? '' ) ) {
+		return $url;
+	}
+
+	$path = isset( $link['path'] ) && '' !== $link['path'] ? $link['path'] : '/';
+	return $path
+		. ( isset( $link['query'] ) ? '?' . $link['query'] : '' )
+		. ( isset( $link['fragment'] ) ? '#' . $link['fragment'] : '' );
+}
+
+/**
  * Whether a URL points to an external origin.
  */
 function nvd_is_external( string $url ): bool {

@@ -32,5 +32,7 @@ require_once NVD_THEME_DIR . '/inc/meta-boxes.php';
 require_once NVD_THEME_DIR . '/inc/form.php';
 // Machine-readable homepage data (JSON-LD).
 require_once NVD_THEME_DIR . '/inc/structured-data.php';
+// Front-page SEO title/description/favicon (homepage meta with core fallback).
+require_once NVD_THEME_DIR . '/inc/site-meta.php';
 // Misc helpers.
 require_once NVD_THEME_DIR . '/inc/helpers.php';

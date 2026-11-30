@@ -22,7 +22,7 @@ const NVD_QUOTE_NONCE  = 'nvd_quote_nonce';
  */
 function nvd_project_type_options(): array {
 	$home = nvd_homepage_id();
-	$hero = $home > 0 ? nvd_meta_array( $home, 'nvd_hero' ) : array();
+	$hero = $home > 0 ? nvd_section_data( $home, 'nvd_hero' ) : array();
 	$rows = isset( $hero['form_project_options'] ) && is_array( $hero['form_project_options'] ) ? $hero['form_project_options'] : array();
 
 	$options = array();
@@ -47,7 +47,7 @@ function nvd_project_type_options(): array {
  */
 function nvd_budget_options(): array {
 	$home = nvd_homepage_id();
-	$hero = $home > 0 ? nvd_meta_array( $home, 'nvd_hero' ) : array();
+	$hero = $home > 0 ? nvd_section_data( $home, 'nvd_hero' ) : array();
 	$rows = isset( $hero['form_budget_options'] ) && is_array( $hero['form_budget_options'] ) ? $hero['form_budget_options'] : array();
 
 	$options = array();

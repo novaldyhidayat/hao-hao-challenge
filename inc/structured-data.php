@@ -25,9 +25,9 @@ function nvd_output_structured_data(): void {
 	$home      = nvd_homepage_id();
 	$site_url  = home_url( '/' );
 	$site_name = wp_strip_all_tags( (string) get_bloginfo( 'name' ) );
-	$hero      = $home > 0 ? nvd_meta_array( $home, 'nvd_hero' ) : array();
-	$services  = $home > 0 ? nvd_meta_array( $home, 'nvd_services' ) : array();
-	$pricing   = $home > 0 ? nvd_meta_array( $home, 'nvd_pricing' ) : array();
+	$hero      = $home > 0 ? nvd_section_data( $home, 'nvd_hero' ) : array();
+	$services  = $home > 0 ? nvd_section_data( $home, 'nvd_services' ) : array();
+	$pricing   = $home > 0 ? nvd_section_data( $home, 'nvd_pricing' ) : array();
 
 	$description = nvd_row_string( $hero, 'description' );
 

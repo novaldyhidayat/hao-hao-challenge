@@ -127,6 +127,29 @@ nvd_test( 'unknown project rejected', in_array( 'project', nvd_validate_quote( '
 nvd_test( 'optional project ok', ! in_array( 'project', nvd_validate_quote( 'A', 'a@b.test', '', $allowed ), true ) );
 nvd_test( 'no project list ok', nvd_eq( nvd_validate_quote( 'A', 'a@b.test', 'x', array() ), array() ) );
 
+// ---------------------------------------------------------------- Schema-backed defaults + portability
+nvd_test( 'same-origin absolute URL -> relative', nvd_eq( nvd_relative_url( 'https://wordpress.test/about/?x=1#y' ), '/about/?x=1#y' ) );
+nvd_test( 'external URL unchanged', nvd_eq( nvd_relative_url( 'https://example.test/x' ), 'https://example.test/x' ) );
+nvd_test( 'fragment URL unchanged', nvd_eq( nvd_relative_url( '#quote-form' ), '#quote-form' ) );
+
+$GLOBALS['nvd_test_meta'] = array(
+	5 => array(
+		'nvd_services' => array(
+			'heading' => 'Stored heading',
+			'items'   => array( array( 'title' => 'Only title' ) ),
+			'legacy'  => 'preserved',
+		),
+	),
+);
+$schema_data = nvd_section_data( 5, 'nvd_services' );
+nvd_test( 'schema default used when meta missing', nvd_eq( nvd_section_data( 5, 'nvd_statistics' )['heading'], "Sites we've built consistently rank, convert, and hold up under real traffic" ) );
+nvd_test( 'stored value wins over schema default', nvd_eq( $schema_data['heading'], 'Stored heading' ) );
+nvd_test( 'repeater row inherits item defaults', nvd_eq( $schema_data['items'][0]['icon'], 'sparkles' ) );
+nvd_test( 'legacy keys preserved', nvd_eq( $schema_data['legacy'], 'preserved' ) );
+
+$GLOBALS['nvd_test_meta'][5]['nvd_header'] = array( 'cta_url' => 'https://wordpress.test/contact' );
+nvd_test( 'section URL values normalized on read', nvd_eq( nvd_section_data( 5, 'nvd_header' )['cta_url'], '/contact' ) );
+
 // ---------------------------------------------------------------- Summary
 echo "\n";
 printf( "Passed: %d  Failed: %d\n", $GLOBALS['nvd_tests']['pass'], $GLOBALS['nvd_tests']['fail'] );

@@ -37,6 +37,9 @@ function nvd_section_schemas(): array {
 				array( 'name' => 'cta_url', 'label' => __( 'Primary CTA button URL', 'novaldy-custom' ), 'type' => 'url' ),
 				array( 'name' => 'contact_label', 'label' => __( 'WhatsApp / contact icon label', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Contact' ),
 				array( 'name' => 'contact_url', 'label' => __( 'WhatsApp / contact icon URL', 'novaldy-custom' ), 'type' => 'url' ),
+				array( 'name' => 'seo_title', 'label' => __( 'SEO title (front page document title)', 'novaldy-custom' ), 'type' => 'text' ),
+				array( 'name' => 'meta_description', 'label' => __( 'SEO meta description (falls back to Hero description)', 'novaldy-custom' ), 'type' => 'textarea' ),
+				array( 'name' => 'favicon', 'label' => __( 'Site favicon (Media Library image)', 'novaldy-custom' ), 'type' => 'image' ),
 			),
 		),
 
@@ -169,6 +172,7 @@ function nvd_section_schemas(): array {
 				array( 'name' => 'next_label', 'label' => __( 'Next arrow label', 'novaldy-custom' ), 'type' => 'text', 'default' => 'Next projects' ),
 				array( 'name' => 'items', 'label' => __( 'Project cards', 'novaldy-custom' ), 'type' => 'repeater', 'item_fields' => array(
 					array( 'name' => 'image', 'label' => __( 'Project thumbnail (Media Library)', 'novaldy-custom' ), 'type' => 'image' ),
+					array( 'name' => 'alt', 'label' => __( 'Project thumbnail alt text (falls back to media alt)', 'novaldy-custom' ), 'type' => 'text' ),
 					array( 'name' => 'title', 'label' => __( 'Project title', 'novaldy-custom' ), 'type' => 'text' ),
 					array( 'name' => 'category', 'label' => __( 'Category', 'novaldy-custom' ), 'type' => 'text' ),
 					array( 'name' => 'description', 'label' => __( 'Short description', 'novaldy-custom' ), 'type' => 'textarea' ),
@@ -279,6 +283,99 @@ function nvd_section_schemas(): array {
 }
 
 /**
+ * Build the default array for a schema. Repeaters intentionally start empty:
+ * defaults describe fields, never fabricated editorial rows.
+ *
+ * @param array $fields Field schemas.
+ * @return array<string,mixed>
+ */
+function nvd_schema_defaults( array $fields ): array {
+	$out = array();
+
+	foreach ( $fields as $field ) {
+		if ( ! is_array( $field ) || ! isset( $field['name'] ) || ! is_string( $field['name'] ) ) {
+			continue;
+		}
+		$name = $field['name'];
+		$type = $field['type'] ?? 'text';
+
+		if ( 'repeater' === $type ) {
+			$out[ $name ] = array();
+			continue;
+		}
+
+		$out[ $name ] = $field['default'] ?? '';
+	}
+
+	return $out;
+}
+
+/**
+ * Merge stored section values over schema defaults. This is the single read
+ * path used by both the editor and every frontend renderer, so an empty or
+ * missing field resolves to the same value the editor displayed.
+ *
+ * @param array $fields Field schemas.
+ * @param array $values Stored values.
+ * @return array<string,mixed>
+ */
+function nvd_merge_schema_values( array $fields, array $values ): array {
+	$out = nvd_schema_defaults( $fields );
+
+	foreach ( $fields as $field ) {
+		if ( ! is_array( $field ) || ! isset( $field['name'] ) || ! is_string( $field['name'] ) ) {
+			continue;
+		}
+
+		$name = $field['name'];
+		$type = $field['type'] ?? 'text';
+
+		if ( 'repeater' === $type ) {
+			$rows  = isset( $values[ $name ] ) && is_array( $values[ $name ] ) ? $values[ $name ] : array();
+			$clean = array();
+			foreach ( $rows as $row ) {
+				if ( ! is_array( $row ) ) {
+					continue;
+				}
+				$clean[] = nvd_merge_schema_values( $field['item_fields'] ?? array(), $row );
+			}
+			$out[ $name ] = $clean;
+			continue;
+		}
+
+		$value = array_key_exists( $name, $values ) ? $values[ $name ] : $out[ $name ];
+		if ( 'url' === $type && is_string( $value ) && function_exists( 'nvd_relative_url' ) ) {
+			$value = nvd_relative_url( $value );
+		}
+		$out[ $name ] = $value;
+	}
+
+	// Preserve any legacy/custom keys that are not in the current schema.
+	foreach ( $values as $key => $value ) {
+		if ( ! array_key_exists( $key, $out ) ) {
+			$out[ $key ] = $value;
+		}
+	}
+
+	return $out;
+}
+
+/**
+ * Read one homepage section with schema defaults applied.
+ *
+ * @param int    $post_id Homepage post ID.
+ * @param string $section Section meta key.
+ * @return array<string,mixed>
+ */
+function nvd_section_data( int $post_id, string $section ): array {
+	$schemas = nvd_section_schemas();
+	if ( ! isset( $schemas[ $section ] ) ) {
+		return nvd_meta_array( $post_id, $section );
+	}
+	return nvd_merge_schema_values( $schemas[ $section ]['fields'] ?? array(), nvd_meta_array( $post_id, $section ) );
+}
+
+/**
  * Icon choices for selects, sourced from the icon library.
  *
  * @return array<string,string>
@@ -293,10 +390,14 @@ function nvd_icon_choices(): array {
 }
 
 /**
- * Register meta-boxes. Content is for Pages; shown on all pages but
- * homepage rendering reads from the front page. Footer is read site-wide.
+ * Register meta-boxes only on the assigned front page. Other Pages cannot
+ * contain this content because the renderers read only `page_on_front`.
  */
-function nvd_register_meta_boxes(): void {
+function nvd_register_meta_boxes( string $post_type, $post ): void {
+	if ( 'page' !== $post_type || ! $post instanceof WP_Post || (int) $post->ID !== nvd_homepage_id() ) {
+		return;
+	}
+
 	foreach ( nvd_section_schemas() as $id => $schema ) {
 		add_meta_box(
 			$id,
@@ -309,7 +410,7 @@ function nvd_register_meta_boxes(): void {
 		);
 	}
 }
-add_action( 'add_meta_boxes', 'nvd_register_meta_boxes' );
+add_action( 'add_meta_boxes', 'nvd_register_meta_boxes', 10, 2 );
 
 /**
  * Render a meta-box.
@@ -320,7 +421,7 @@ add_action( 'add_meta_boxes', 'nvd_register_meta_boxes' );
 function nvd_render_meta_box( WP_Post $post, array $args ): void {
 	$schema  = $args['args']['schema'] ?? array();
 	$section = $args['args']['section'] ?? '';
-	$values  = nvd_meta_array( $post->ID, $section );
+	$values  = nvd_section_data( $post->ID, $section );
 
 	wp_nonce_field( NVD_META_NONCE, NVD_META_NONCE );
 
@@ -573,7 +674,8 @@ function nvd_sanitize_fields( array $fields, array $input ): array {
 function nvd_sanitize_scalar( string $type, $raw, array $field ) {
 	switch ( $type ) {
 		case 'url':
-			return esc_url_raw( is_string( $raw ) ? trim( $raw ) : '' );
+			$url = esc_url_raw( is_string( $raw ) ? trim( $raw ) : '' );
+			return function_exists( 'nvd_relative_url' ) ? nvd_relative_url( $url ) : $url;
 
 		case 'number':
 			return nvd_sanitize_int( $raw );

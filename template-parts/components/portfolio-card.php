@@ -1,7 +1,7 @@
 <?php
 /**
  * Reusable portfolio / project card.
- * Args: image_id, title, description, metric_label, metric_value, url, class.
+ * Args: image_id, alt, title, description, metric_label, metric_value, url, class.
  *
  * @package NovaldyCustom
  * @var array $args
@@ -14,6 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $image   = absint( $args['image_id'] ?? 0 );
+$alt     = isset( $args['alt'] ) ? (string) $args['alt'] : '';
 $title   = isset( $args['title'] ) ? (string) $args['title'] : '';
 $desc    = isset( $args['description'] ) ? (string) $args['description'] : '';
 $category = isset( $args['category'] ) ? (string) $args['category'] : '';
@@ -33,7 +34,7 @@ $tag      = $has_link ? 'a' : 'article';
 	<div class="nvd-portfolio-card__media">
 		<?php
 		if ( $image > 0 ) {
-			echo nvd_image( $image, 'nvd-portfolio', '', array( 'loading' => 'lazy' ) );
+			echo nvd_image( $image, 'nvd-portfolio', $alt, array( 'loading' => 'lazy' ) );
 		} else {
 			echo '<span class="nvd-portfolio-card__media-empty" aria-hidden="true"></span>';
 		}
